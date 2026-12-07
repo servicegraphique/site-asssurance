@@ -2,7 +2,7 @@
 
 ## État constaté dans le dépôt
 
-Le site est statique. L’audit des fichiers ne révèle ni endpoint de devis, ni CRM, ni service de notification, ni configuration GTM/Google Analytics, ni politique de confidentialité ou mentions légales associées au formulaire. Aucune soumission ou notification n’est donc simulée. Sans configuration, le parcours valide les champs, mais affiche clairement qu’aucune donnée n’est envoyée ou conservée. Ne pas recueillir de vraies coordonnées avant l’activation documentée de l’intégration.
+Le site est statique. Il comprend maintenant 23 pages dédiées aux garanties secondaires, 4 pages métiers (start-ups, associations, sport et franchises) et 2 vues d’ensemble dédiées aux professionnels et entreprises. Chacune a des questions de qualification adaptées. L’audit des fichiers ne révèle ni endpoint de devis, ni CRM, ni service de notification, ni configuration GTM/Google Analytics, ni politique de confidentialité ou mentions légales associées au formulaire. Aucune soumission ou notification n’est donc simulée. Sans configuration, le parcours valide les champs, mais affiche clairement qu’aucune donnée n’est envoyée ou conservée. Ne pas recueillir de vraies coordonnées avant l’activation documentée de l’intégration.
 
 ## Configuration front-end attendue
 
