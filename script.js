@@ -142,28 +142,28 @@
       <div class="field"><label for="lead-postcode">Code postal de l’activité</label><input id="lead-postcode" name="code_postal" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="Ex. 75001"></div>`
     },
     'assurance-dirigeant.html': {
-      title: 'Comparez les solutions pour le dirigeant', intro: 'Votre statut et votre priorité aident à cibler les offres.', category: 'Assurance du dirigeant',
+      title: 'Comparez les solutions pour le dirigeant', intro: 'Votre statut et votre priorité aident à cibler les offres.', category: 'Assurance du dirigeant', needsFieldIndex: 1,
       fields: `<div class="field"><label for="lead-status">Votre statut <span aria-hidden="true">*</span></label><select id="lead-status" name="statut" required><option value="">Sélectionnez votre statut</option><option>Travailleur non salarié (TNS)</option><option>Assimilé salarié</option><option>En création / reprise</option><option>Autre statut</option></select></div>
       <div class="field"><label for="lead-need">Votre priorité <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez votre besoin</option><option>Complémentaire santé</option><option>Prévoyance</option><option>Retraite / épargne</option><option>Responsabilité du dirigeant</option><option>Je souhaite être orienté</option></select></div>
       <div class="field"><label for="lead-postcode">Code postal</label><input id="lead-postcode" name="code_postal" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="Ex. 75001"></div>`
     },
     'assurance-salaries.html': {
-      title: 'Comparez les protections collectives', intro: 'Indiquez la taille de votre structure et votre projet collectif.', category: 'Assurance des salariés',
+      title: 'Comparez les protections collectives', intro: 'Indiquez la taille de votre structure et votre projet collectif.', category: 'Assurance des salariés', needsFieldIndex: 1,
       fields: `<div class="field"><label for="lead-size">Nombre de salariés <span aria-hidden="true">*</span></label><select id="lead-size" name="effectif" required><option value="">Sélectionnez une tranche</option><option>1 à 9</option><option>10 à 49</option><option>50 à 249</option><option>250 ou plus</option></select></div>
       <div class="field"><label for="lead-need">Votre projet <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez votre besoin</option><option>Complémentaire santé collective</option><option>Prévoyance collective</option><option>Retraite collective</option><option>Épargne salariale</option><option>Revoir plusieurs garanties</option></select></div>
       <div class="field"><label for="lead-postcode">Code postal de l’entreprise</label><input id="lead-postcode" name="code_postal" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="Ex. 75001"></div>`
     },
     'assurance-credit.html': {
-      title: 'Comparez les solutions de sécurisation des créances', intro: 'Quelques éléments sur vos ventes orientent la recherche.', category: 'Assurance-crédit',
+      title: 'Comparez les solutions de sécurisation des créances', intro: 'Quelques éléments sur vos ventes orientent la recherche.', category: 'Assurance-crédit', needsFieldIndex: 2,
       fields: `<div class="field"><label for="lead-turnover">Chiffre d’affaires annuel <span aria-hidden="true">*</span></label><select id="lead-turnover" name="chiffre_affaires" required><option value="">Sélectionnez une tranche</option><option>Moins de 500 000 €</option><option>500 000 à 2 M€</option><option>2 à 10 M€</option><option>Plus de 10 M€</option><option>Je préfère ne pas préciser</option></select></div>
       <div class="field"><label for="lead-market">Vos clients se trouvent principalement <span aria-hidden="true">*</span></label><select id="lead-market" name="zone_clients" required><option value="">Sélectionnez une zone</option><option>En France</option><option>En France et à l’étranger</option><option>À l’étranger principalement</option></select></div>
-      <div class="field"><label for="lead-need">Votre priorité</label><select id="lead-need" name="besoin"><option value="">Sélectionnez (facultatif)</option><option>Prévenir les impayés</option><option>Recouvrer des créances</option><option>Protéger les ventes à l’export</option><option>Cautions / garanties</option></select></div>`
+      <div class="field"><label for="lead-need">Votre priorité</label><select id="lead-need" name="besoin"><option value="">Sélectionnez une priorité</option><option>Prévenir les impayés</option><option>Recouvrer des créances</option><option>Protéger les ventes à l’export</option><option>Cautions / garanties</option></select></div>`
     },
     'outre-mer.html': {
-      title: 'Comparez selon votre territoire', intro: 'Le territoire et votre besoin permettent d’orienter les recherches.', category: 'Assurances en Outre-mer',
+      title: 'Comparez selon votre territoire', intro: 'Le territoire et votre besoin permettent d’orienter les recherches.', category: 'Assurances en Outre-mer', needsFieldIndex: 1,
       fields: `<div class="field"><label for="lead-territory">Votre territoire <span aria-hidden="true">*</span></label><select id="lead-territory" name="territoire" required><option value="">Sélectionnez votre territoire</option><option>Guadeloupe</option><option>Martinique</option><option>Guyane</option><option>La Réunion</option><option>Mayotte</option><option>Autre territoire ultramarin</option></select></div>
       <div class="field"><label for="lead-need">Votre besoin <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez une protection</option><option>Protection de l’activité / des biens</option><option>Risques climatiques et naturels</option><option>Santé / prévoyance</option><option>Assurance des salariés</option><option>Je souhaite être orienté</option></select></div>
-      <div class="field"><label for="lead-sector">Votre secteur d’activité</label><select id="lead-sector" name="secteur"><option value="">Sélectionnez un secteur (facultatif)</option><option>Artisanat / commerce</option><option>Services / professions libérales</option><option>Association / sport</option><option>Autre</option></select></div>`
+      <div class="field"><label for="lead-sector">Votre secteur d’activité</label><select id="lead-sector" name="secteur"><option value="">Sélectionnez un secteur</option><option>Artisanat / commerce</option><option>Services / professions libérales</option><option>Association / sport</option><option>Autre</option></select></div>`
     },
     'comparatifs.html': {
       title: 'Comparez les offres d’assurance', intro: 'Précisez votre activité pour orienter la comparaison.', category: 'Comparatifs multi-catégories',
@@ -181,27 +181,41 @@
   }
   const escapeFieldText = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
   const topicSelect = (id, name, label, options) => `<div class="field"><label for="${id}">${escapeFieldText(label)} <span aria-hidden="true">*</span></label><select id="${id}" name="${name}" required><option value="">Choisissez une réponse</option>${options.map(option => `<option value="${escapeFieldText(option)}">${escapeFieldText(option)}</option>`).join('')}</select></div>`;
-  const topicFields = topicFormData ? topicSelect('lead-topic-need', 'besoin', topicFormData.questionOne, topicFormData.optionsOne) + topicSelect('lead-topic-context', 'contexte', topicFormData.questionTwo, topicFormData.optionsTwo) : '';
   const pageConfig = topicFormData
-    ? { title: topicFormData.title, intro: 'Précisez ce besoin pour orienter votre comparaison.', category: topicFormData.category, fields: topicFields }
+    ? { title: topicFormData.title, intro: 'Précisez ce besoin pour orienter votre comparaison.', category: topicFormData.category }
     : (configs[pageName] || configs['index.html']);
+  const configuredFields = topicFormData
+    ? [
+        topicSelect('lead-topic-need', 'besoin', topicFormData.questionOne, topicFormData.optionsOne),
+        topicSelect('lead-topic-solution', 'solution', topicFormData.questionTwo, topicFormData.optionsTwo)
+      ]
+    : [...String(pageConfig.fields || '').matchAll(/<div class="field">[\s\S]*?<\/div>/g)].map(match => match[0]);
+  const topicNeedIndex = topicFormData && /quel besoin|quelle protection|quelle aide|quelle catégorie|quel risque|quelle garantie|quel dispositif/i.test(topicFormData.questionTwo) ? 1 : 0;
+  const needsFieldIndex = topicFormData ? topicNeedIndex : (pageConfig.needsFieldIndex || 0);
+  const needsFields = configuredFields[needsFieldIndex] || configuredFields[0] || '';
+  const solutionsFields = configuredFields.filter((_, index) => index !== needsFieldIndex).join('');
+
   const formAnchor = document.createElement('section');
-  formAnchor.className = 'compare-form-section';
+  formAnchor.className = 'compare-form-section in-hero-form';
   formAnchor.id = 'demande';
-  formAnchor.setAttribute('aria-labelledby', 'compare-form-title');
+  formAnchor.setAttribute('aria-labelledby', 'lead-form-label');
   formAnchor.innerHTML = `<div class="container compare-form-layout">
-    <div class="compare-form-copy"><span class="section-eyebrow">VOTRE COMPARAISON, ÉTAPE PAR ÉTAPE</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
-      <ul class="compare-benefits"><li>Questions adaptées à votre besoin</li><li>Parcours en deux étapes</li><li>Les garanties et conditions dépendent de chaque contrat</li></ul>
+    <div class="compare-form-copy"><span class="section-eyebrow">VOTRE COMPARAISON</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
+      <ul class="compare-benefits"><li>Choisissez votre besoin</li><li>Précisez les solutions à étudier</li><li>Les garanties et conditions dépendent de chaque contrat</li></ul>
     </div>
     <form class="compare-form" novalidate>
-      <div class="progress-header"><span class="step-label">Étape 1 sur 2 · Votre besoin</span><span class="progress-value">50 %</span></div><div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><span></span></div>
-      <div class="form-step is-active" data-step="1"><h3>1. Votre besoin</h3><p class="form-step-hint">Les champs marqués d’un astérisque sont obligatoires.</p>${pageConfig.fields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
-      <div class="form-step" data-step="2" hidden><h3>2. Vos coordonnées</h3><p class="form-step-hint">Renseignez vos coordonnées pour poursuivre votre demande.</p>
+      <h2 class="form-card-title" id="lead-form-label">${pageConfig.title}</h2>
+      <div class="progress-header"><span class="step-label">Étape 1 sur 3 · Choix des besoins</span><span class="progress-value">33 %</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><span style="width:33.33%"></span></div>
+      <div class="form-step is-active" data-step="1"><h3>1. Choix des besoins</h3><p class="form-step-hint">Sélectionnez le besoin principal à comparer.</p>${needsFields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
+      <div class="form-step" data-step="2" hidden><h3>2. Choix des solutions</h3><p class="form-step-hint">Indiquez les solutions ou précisions qui correspondent à votre situation.</p>${solutionsFields}<div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
+      <div class="form-step" data-step="3" hidden><h3>3. Vos coordonnées</h3><p class="form-step-hint">Tous les champs sont obligatoires.</p>
         <div class="field"><label for="lead-name">Nom et prénom <span aria-hidden="true">*</span></label><input id="lead-name" name="nom" autocomplete="name" required maxlength="100" placeholder="Votre nom"></div>
-        <div class="field"><label for="lead-company">Entreprise</label><input id="lead-company" name="entreprise" autocomplete="organization" maxlength="120" placeholder="Nom de votre entreprise"></div>
+        <div class="field"><label for="lead-company">Entreprise <span aria-hidden="true">*</span></label><input id="lead-company" name="entreprise" autocomplete="organization" required maxlength="120" placeholder="Nom de votre entreprise"></div>
         <div class="field"><label for="lead-email">E-mail professionnel <span aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@entreprise.fr"></div>
-        <div class="field"><label for="lead-phone">Téléphone (facultatif)</label><input id="lead-phone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9(). -]{8,20}" maxlength="20" placeholder="Votre numéro"></div>
+        <div class="field"><label for="lead-phone">Téléphone <span aria-hidden="true">*</span></label><input id="lead-phone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9(). -]{8,20}" required maxlength="20" placeholder="Votre numéro"></div>
         <div class="privacy-field"><input id="lead-consent" name="consentement" type="checkbox" required><label for="lead-consent">J’accepte l’utilisation de ces informations pour répondre à ma demande et leur transmission aux destinataires indiqués dans la <a id="lead-privacy" target="_blank" rel="noopener">notice de confidentialité</a>. <span aria-hidden="true">*</span></label></div>
+        <p class="form-unavailable" id="form-unavailable-note" role="status">Le service de devis n’est pas activé. Les champs seront ouverts après sa configuration.</p>
         <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Préparer ma demande <span aria-hidden="true">→</span></button></div>
       </div>
       <p class="form-feedback" role="status" aria-live="polite"></p>
@@ -209,10 +223,37 @@
     </form>
   </div>`;
 
-  const placement = document.querySelector('.stage') || document.querySelector('.page-hero') || document.querySelector('.c-stage--with-navigation');
-  if (placement) placement.insertAdjacentElement('afterend', formAnchor);
+  const detailHero = document.querySelector('.page-hero .page-hero-content');
+  const homeHeroGrid = document.querySelector('.c-stage--with-navigation .c-stage__content__grid');
+  if (detailHero) {
+    const copy = document.createElement('div');
+    copy.className = 'page-hero-copy';
+    while (detailHero.firstChild) copy.append(detailHero.firstChild);
+    detailHero.classList.add('page-hero-with-form');
+    detailHero.append(copy, formAnchor);
+    detailHero.closest('.page-hero')?.classList.add('page-hero-conversion');
+  } else if (homeHeroGrid) {
+    const copy = document.createElement('div');
+    copy.className = 'home-hero-copy';
+    while (homeHeroGrid.firstChild) copy.append(homeHeroGrid.firstChild);
+    homeHeroGrid.append(copy, formAnchor);
+    document.querySelector('.c-stage--with-navigation')?.classList.add('home-hero-conversion');
+  } else {
+    const placement = document.querySelector('.page-hero') || document.querySelector('.c-stage--with-navigation');
+    if (placement) placement.insertAdjacentElement('afterend', formAnchor);
+  }
 
   const form = formAnchor.querySelector('form');
+  form.querySelectorAll('[data-step="1"] input, [data-step="1"] select, [data-step="2"] input, [data-step="2"] select, [data-step="3"] input, [data-step="3"] select').forEach(field => {
+    field.required = true;
+    const label = field.id ? form.querySelector(`label[for="${field.id}"]`) : null;
+    if (label && !label.querySelector('[aria-hidden="true"]')) {
+      const requiredMark = document.createElement('span');
+      requiredMark.setAttribute('aria-hidden', 'true');
+      requiredMark.textContent = ' *';
+      label.append(requiredMark);
+    }
+  });
   const leadConfig = window.COMPARATEURPRO_CONFIG || {};
   const privacyLink = formAnchor.querySelector('#lead-privacy');
   if (privacyLink) {
@@ -225,11 +266,14 @@
     } else { privacyLink.removeAttribute('href'); privacyLink.textContent = 'notice de confidentialité non publiée'; }
   }
   const integrationReady = Boolean(leadConfig.endpoint && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
+  const contactStep = form.querySelector('[data-step="3"]');
+  const unavailableNote = form.querySelector('#form-unavailable-note');
   if (!integrationReady) {
-    const contactStep = form.querySelector('[data-step="2"]');
-    contactStep.innerHTML = `<h3>2. Disponibilité</h3><p class="form-step-hint">Le service de demande de devis n’est pas encore ouvert.</p><div class="form-actions"><button type="button" class="form-back">← Retour</button></div>`;
+    contactStep.querySelectorAll('input, select, textarea').forEach(field => { field.disabled = true; });
+    form.querySelector('.form-submit').disabled = true;
   } else {
-    const contactHint = form.querySelector('[data-step="2"] .form-step-hint');
+    unavailableNote.hidden = true;
+    const contactHint = contactStep.querySelector('.form-step-hint');
     if (contactHint) contactHint.textContent = 'Vos coordonnées seront transmises au service indiqué dans la notice après votre accord.';
   }
   const pushTrackingEvent = (eventName, extra = {}) => {
@@ -264,14 +308,13 @@
         step.classList.toggle('is-active', active);
       });
       const progress = form.querySelector('.progress-track');
+      const progressPercent = Math.round(number / 3 * 100);
       progress.setAttribute('aria-valuenow', String(number));
-      progress.querySelector('span').style.width = number === 1 ? '50%' : '100%';
-      form.querySelector('.step-label').textContent = number === 1 ? 'Étape 1 sur 2 · Votre besoin' : (integrationReady ? 'Étape 2 sur 2 · Vos coordonnées' : 'Étape 2 sur 2 · Disponibilité');
-      form.querySelector('.progress-value').textContent = number === 1 ? '50 %' : '100 %';
+      progress.querySelector('span').style.width = `${progressPercent}%`;
+      form.querySelector('.step-label').textContent = `Étape ${number} sur 3 · ${['Choix des besoins', 'Choix des solutions', 'Vos coordonnées'][number - 1]}`;
+      form.querySelector('.progress-value').textContent = `${progressPercent} %`;
       feedback.textContent = '';
-      const focusTarget = number === 1
-        ? form.querySelector('[data-step="1"] select, [data-step="1"] input')
-        : form.querySelector(integrationReady ? '#lead-name' : '[data-step="2"] .form-back');
+      const focusTarget = form.querySelector(`[data-step="${number}"] select:not(:disabled), [data-step="${number}"] input:not(:disabled)`) || form.querySelector(`[data-step="${number}"] .form-back`);
       focusTarget?.focus();
     };
     const validateStep = number => {
@@ -281,16 +324,20 @@
       }
       return true;
     };
-    form.querySelector('.form-next').addEventListener('click', () => {
-      if (validateStep(1)) setStep(2);
-    });
-    form.querySelector('.form-back').addEventListener('click', () => setStep(1));
+    form.querySelectorAll('.form-next').forEach(button => button.addEventListener('click', () => {
+      const currentStep = Number(button.closest('.form-step').dataset.step);
+      if (validateStep(currentStep)) setStep(currentStep + 1);
+    }));
+    form.querySelectorAll('.form-back').forEach(button => button.addEventListener('click', () => {
+      const currentStep = Number(button.closest('.form-step').dataset.step);
+      setStep(currentStep - 1);
+    }));
     form.querySelectorAll('input, select').forEach(field => field.addEventListener('input', () => {
       field.setAttribute('aria-invalid', String(!field.checkValidity()));
     }));
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!validateStep(2) || form.dataset.submitting === 'true') return;
+      if (!validateStep(3) || form.dataset.submitting === 'true') return;
       const config = leadConfig;
       if (!integrationReady) {
         feedback.textContent = 'Le service de demande de devis n’est pas encore disponible.';
