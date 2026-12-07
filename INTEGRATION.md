@@ -29,7 +29,8 @@ Tous les champs sont obligatoires. Cette configuration ne crée pas de connectiv
 - Attribution : `ltm_source`, `ltm_category`, `ltm_typ`, `gclid`, `msclkid` (uniquement s’ils existent dans l’URL), ainsi que `page_url` et `date_demande`.
 - Métadonnées de consentement : responsable, destinataires, durée de conservation et URL de notice. Le serveur doit enregistrer le consentement et les informations de version/horodatage utiles selon l’avis du DPO.
 - Le serveur répond avec un statut 2xx et JSON `{ "success": true }` seulement après réception effective. Tout autre statut ou réponse est traité comme un échec ; l’interface ne confirme pas la demande.
-- Les champs personnels ne doivent pas être envoyés aux outils d’analytics. Le seul événement prévu après confirmation réelle est `lead_form_success`, poussé vers `dataLayer` si un conteneur GTM l’a initialisé.
+- Les champs personnels ne doivent pas être envoyés aux outils d’analytics. Événements prêts, sans donnée personnelle : `comparison_form_view`, `comparison_form_start`, `comparison_form_submit_attempt`, `comparison_cta_click` et `lead_form_success`, poussés uniquement si GTM a initialisé `dataLayer`. Valider le plan de marquage et le consentement avec l’équipe analytics avant activation.
+- Le mini-site affiche `[À VALIDER]` pour le nombre de partenaires, les avis clients et la notice RGPD. Remplacer ces mentions uniquement par des preuves et documents vérifiés ; aucun avis ni volume n’est inventé.
 
 ## Éléments requis avant mise en production
 
