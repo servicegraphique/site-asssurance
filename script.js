@@ -1,60 +1,307 @@
-const toggle = document.querySelector('.menu-toggle');
-const nav = document.querySelector('#navigation');
-const menuButtons = document.querySelectorAll('.activity-toggle, .section-toggle');
-function closeMenus() {
-  menuButtons.forEach(button => {
-    button.setAttribute('aria-expanded', 'false');
-    document.getElementById(button.getAttribute('aria-controls')).hidden = true;
-  });
-}
-toggle.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
-  toggle.textContent = open ? '×' : '☰';
-  if (!open) closeMenus();
-});
-menuButtons.forEach(button => button.addEventListener('click', () => {
-  const panel = document.getElementById(button.getAttribute('aria-controls'));
-  const open = panel.hidden;
-  closeMenus();
-  panel.hidden = !open;
-  button.setAttribute('aria-expanded', String(open));
-}));
-document.addEventListener('click', event => {
-  if (!event.target.closest('.header-bottom') || event.target.closest('.activity-menu a')) closeMenus();
-  if (event.target.closest('#navigation a') && nav.classList.contains('open')) {
-    nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = '☰';
+(() => {
+  'use strict';
+
+  const nav = document.querySelector('#navigation');
+  const mobileToggle = document.querySelector('.menu-toggle');
+  const menuButtons = document.querySelectorAll('.activity-toggle, .section-toggle');
+  const menuPanels = () => [...menuButtons].map(button => document.getElementById(button.getAttribute('aria-controls'))).filter(Boolean);
+
+  function closeMenus() {
+    menuButtons.forEach(button => {
+      button.setAttribute('aria-expanded', 'false');
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      if (panel) panel.hidden = true;
+    });
   }
-});
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  const active = document.querySelector('.activity-toggle[aria-expanded="true"], .section-toggle[aria-expanded="true"]');
-  if (active) { closeMenus(); active.focus(); }
-});
-document.querySelectorAll('.js-accordion__trigger').forEach(button => {
-  button.addEventListener('click', () => button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')));
-});
-document.querySelectorAll('.c-tabs__nav-item').forEach(tab => {
-  const activate = () => {
-    const root = tab.closest('.c-tabs');
-    root.querySelectorAll('.c-tabs__nav-item').forEach(item => { item.classList.toggle('active', item === tab); item.tabIndex = item === tab ? 0 : -1; item.setAttribute('aria-selected', String(item === tab)); });
-    root.querySelectorAll('.c-tabs__content-item').forEach(panel => panel.classList.toggle('active', panel.id === tab.getAttribute('aria-controls')));
+
+  if (mobileToggle && nav) {
+    mobileToggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      mobileToggle.setAttribute('aria-expanded', String(open));
+      mobileToggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+      mobileToggle.textContent = open ? '×' : '☰';
+      if (!open) closeMenus();
+    });
+  }
+
+  menuButtons.forEach(button => button.addEventListener('click', () => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    if (!panel) return;
+    const open = panel.hidden;
+    closeMenus();
+    panel.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }));
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.header-bottom') || event.target.closest('.activity-menu a')) closeMenus();
+    if (nav && mobileToggle && event.target.closest('#navigation a') && nav.classList.contains('open')) {
+      nav.classList.remove('open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+      mobileToggle.setAttribute('aria-label', 'Ouvrir le menu');
+      mobileToggle.textContent = '☰';
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const active = document.querySelector('.activity-toggle[aria-expanded="true"], .section-toggle[aria-expanded="true"]');
+    if (active) { closeMenus(); active.focus(); }
+  });
+
+  document.querySelectorAll('.js-accordion__trigger').forEach(button => {
+    button.addEventListener('click', () => button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')));
+  });
+
+  document.querySelectorAll('.c-tabs__nav-item').forEach(tab => {
+    const activate = () => {
+      const root = tab.closest('.c-tabs');
+      if (!root) return;
+      root.querySelectorAll('.c-tabs__nav-item').forEach(item => {
+        item.classList.toggle('active', item === tab);
+        item.tabIndex = item === tab ? 0 : -1;
+        item.setAttribute('aria-selected', String(item === tab));
+      });
+      root.querySelectorAll('.c-tabs__content-item').forEach(panel => panel.classList.toggle('active', panel.id === tab.getAttribute('aria-controls')));
+    };
+    tab.addEventListener('click', activate);
+    tab.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); }
+    });
+  });
+
+  document.querySelectorAll('.js-tabs__button').forEach(button => button.addEventListener('click', () => {
+    const target = document.querySelector('.c-tabs__nav-item[aria-controls="' + button.getAttribute('aria-controls') + '"]');
+    if (target) target.click();
+  }));
+
+  document.querySelectorAll('.c-carousel__three-column__prev, .c-carousel__three-column__next, .c-carousel__two-column__prev, .c-carousel__two-column__next').forEach(button => {
+    button.setAttribute('role', 'button'); button.tabIndex = 0;
+    const move = () => {
+      const outer = button.closest('.carousel') || button.closest('[class*="carousel"]')?.parentElement;
+      const track = outer?.querySelector('.swiper-wrapper');
+      if (track) track.scrollBy({ left: (button.className.includes('__prev') ? -1 : 1) * track.clientWidth / 2, behavior: 'smooth' });
+    };
+    button.addEventListener('click', move);
+    button.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); move(); }
+    });
+  });
+
+  // Carry only the explicitly requested attribution identifiers through internal navigation and lead payloads.
+  const trackingKeys = ['ltm_source', 'ltm_category', 'ltm_typ', 'gclid', 'msclkid'];
+  const currentPath = window.location.pathname;
+  document.querySelectorAll('#navigation a[href]').forEach(link => {
+    const destination = new URL(link.href, window.location.href);
+    if (destination.pathname === currentPath) link.setAttribute('aria-current', 'page');
+  });
+  const currentParams = new URLSearchParams(window.location.search);
+  const tracking = Object.fromEntries(trackingKeys.filter(key => currentParams.has(key)).map(key => [key, currentParams.get(key)]));
+  document.querySelectorAll('a[href]').forEach(link => {
+    const raw = link.getAttribute('href');
+    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return;
+    try {
+      const destination = new URL(raw, window.location.href);
+      if (destination.origin !== window.location.origin) return;
+      trackingKeys.forEach(key => {
+        if (!destination.searchParams.has(key) && tracking[key]) destination.searchParams.set(key, tracking[key]);
+      });
+      link.href = destination.pathname + destination.search + destination.hash;
+    } catch (_) { /* Keep malformed/external links untouched; validation reports local link problems separately. */ }
+  });
+
+  // The archived homepage contains content links with no destination. Give them a meaningful internal route.
+  const linkRoutes = [
+    [/multirisque|locaux|biens|activité|activite|décennale|responsabilité civile|rc pro|flotte|véhicule|auto entrepreneur|litige|chaleur/i, 'protection-activite.html'],
+    [/santé collective|complémentaire santé collective|prévoyance collective|salariés/i, 'assurance-salaries.html'],
+    [/dirigeant|prévoyance du professionnel/i, 'assurance-dirigeant.html'],
+    [/crédit|impayé/i, 'assurance-credit.html'],
+    [/outre-mer|territoire/i, 'outre-mer.html'],
+    [/métier|secteur|assurance des professionnels|assurance de l'entreprise/i, '#metiers'],
+    [/portail de services/i, '#services']
+  ];
+  document.querySelectorAll('a:not([href])').forEach(link => {
+    const label = `${link.getAttribute('aria-label') || ''} ${link.textContent || ''}`.trim();
+    const match = linkRoutes.find(([pattern]) => pattern.test(label));
+    link.setAttribute('href', match ? match[1] : '#demande');
+  });
+
+  // Configure category-specific, two-step lead forms. No endpoint or CRM is presumed to exist.
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  const configs = {
+    'index.html': {
+      title: 'Trouvez les assurances à comparer', intro: 'Quelques repères suffisent pour orienter votre recherche.', category: 'Assurance professionnelle',
+      fields: `<div class="field"><label for="lead-category">Votre besoin principal <span aria-hidden="true">*</span></label><select id="lead-category" name="besoin" required><option value="">Sélectionnez un besoin</option><option>Protection de l’activité</option><option>Assurance du dirigeant</option><option>Assurance des salariés</option><option>Assurance-crédit</option><option>Assurances en Outre-mer</option></select></div>
+      <div class="field"><label for="lead-activity">Votre secteur d’activité <span aria-hidden="true">*</span></label><select id="lead-activity" name="secteur" required><option value="">Sélectionnez un secteur</option><option>Artisanat / bâtiment</option><option>Commerce / services</option><option>Profession libérale</option><option>Association / sport</option><option>Industrie / transport</option><option>Autre activité</option></select></div>
+      <div class="field"><label for="lead-size">Effectif de l’entreprise</label><select id="lead-size" name="effectif"><option value="">Sélectionnez une tranche</option><option>Je travaille seul</option><option>2 à 9 personnes</option><option>10 à 49 personnes</option><option>50 personnes ou plus</option></select></div>`
+    },
+    'protection-activite.html': {
+      title: 'Comparez les protections de votre activité', intro: 'Précisez les risques à couvrir pour orienter la recherche.', category: 'Protection de l’activité',
+      fields: `<div class="field"><label for="lead-need">La protection qui vous intéresse <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez une protection</option><option>Multirisque professionnelle / locaux</option><option>Responsabilité civile professionnelle</option><option>Véhicule professionnel / flotte</option><option>Cyber risques</option><option>Responsabilité environnementale</option><option>Autre protection de l’activité</option></select></div>
+      <div class="field"><label for="lead-sector">Votre secteur d’activité <span aria-hidden="true">*</span></label><select id="lead-sector" name="secteur" required><option value="">Sélectionnez un secteur</option><option>Artisanat / bâtiment</option><option>Commerce</option><option>Conseil / profession libérale</option><option>Industrie / transport</option><option>Association / sport</option><option>Autre</option></select></div>
+      <div class="field"><label for="lead-postcode">Code postal de l’activité</label><input id="lead-postcode" name="code_postal" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="Ex. 75001"></div>`
+    },
+    'assurance-dirigeant.html': {
+      title: 'Comparez les solutions pour le dirigeant', intro: 'Votre statut et votre priorité aident à cibler les offres.', category: 'Assurance du dirigeant',
+      fields: `<div class="field"><label for="lead-status">Votre statut <span aria-hidden="true">*</span></label><select id="lead-status" name="statut" required><option value="">Sélectionnez votre statut</option><option>Travailleur non salarié (TNS)</option><option>Assimilé salarié</option><option>En création / reprise</option><option>Autre statut</option></select></div>
+      <div class="field"><label for="lead-need">Votre priorité <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez votre besoin</option><option>Complémentaire santé</option><option>Prévoyance</option><option>Retraite / épargne</option><option>Responsabilité du dirigeant</option><option>Je souhaite être orienté</option></select></div>
+      <div class="field"><label for="lead-postcode">Code postal</label><input id="lead-postcode" name="code_postal" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="Ex. 75001"></div>`
+    },
+    'assurance-salaries.html': {
+      title: 'Comparez les protections collectives', intro: 'Indiquez la taille de votre structure et votre projet collectif.', category: 'Assurance des salariés',
+      fields: `<div class="field"><label for="lead-size">Nombre de salariés <span aria-hidden="true">*</span></label><select id="lead-size" name="effectif" required><option value="">Sélectionnez une tranche</option><option>1 à 9</option><option>10 à 49</option><option>50 à 249</option><option>250 ou plus</option></select></div>
+      <div class="field"><label for="lead-need">Votre projet <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez votre besoin</option><option>Complémentaire santé collective</option><option>Prévoyance collective</option><option>Retraite collective</option><option>Épargne salariale</option><option>Revoir plusieurs garanties</option></select></div>
+      <div class="field"><label for="lead-postcode">Code postal de l’entreprise</label><input id="lead-postcode" name="code_postal" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="Ex. 75001"></div>`
+    },
+    'assurance-credit.html': {
+      title: 'Comparez les solutions de sécurisation des créances', intro: 'Quelques éléments sur vos ventes orientent la recherche.', category: 'Assurance-crédit',
+      fields: `<div class="field"><label for="lead-turnover">Chiffre d’affaires annuel <span aria-hidden="true">*</span></label><select id="lead-turnover" name="chiffre_affaires" required><option value="">Sélectionnez une tranche</option><option>Moins de 500 000 €</option><option>500 000 à 2 M€</option><option>2 à 10 M€</option><option>Plus de 10 M€</option><option>Je préfère ne pas préciser</option></select></div>
+      <div class="field"><label for="lead-market">Vos clients se trouvent principalement <span aria-hidden="true">*</span></label><select id="lead-market" name="zone_clients" required><option value="">Sélectionnez une zone</option><option>En France</option><option>En France et à l’étranger</option><option>À l’étranger principalement</option></select></div>
+      <div class="field"><label for="lead-need">Votre priorité</label><select id="lead-need" name="besoin"><option value="">Sélectionnez (facultatif)</option><option>Prévenir les impayés</option><option>Recouvrer des créances</option><option>Protéger les ventes à l’export</option><option>Cautions / garanties</option></select></div>`
+    },
+    'outre-mer.html': {
+      title: 'Comparez selon votre territoire', intro: 'Le territoire et votre besoin permettent d’orienter les recherches.', category: 'Assurances en Outre-mer',
+      fields: `<div class="field"><label for="lead-territory">Votre territoire <span aria-hidden="true">*</span></label><select id="lead-territory" name="territoire" required><option value="">Sélectionnez votre territoire</option><option>Guadeloupe</option><option>Martinique</option><option>Guyane</option><option>La Réunion</option><option>Mayotte</option><option>Autre territoire ultramarin</option></select></div>
+      <div class="field"><label for="lead-need">Votre besoin <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez une protection</option><option>Protection de l’activité / des biens</option><option>Risques climatiques et naturels</option><option>Santé / prévoyance</option><option>Assurance des salariés</option><option>Je souhaite être orienté</option></select></div>
+      <div class="field"><label for="lead-sector">Votre secteur d’activité</label><select id="lead-sector" name="secteur"><option value="">Sélectionnez un secteur (facultatif)</option><option>Artisanat / commerce</option><option>Services / professions libérales</option><option>Association / sport</option><option>Autre</option></select></div>`
+    }
   };
-  tab.addEventListener('click', activate);
-  tab.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); } });
-});
-document.querySelectorAll('.js-tabs__button').forEach(button => button.addEventListener('click', () => {
-  const target = document.querySelector('.c-tabs__nav-item[aria-controls="' + button.getAttribute('aria-controls') + '"]');
-  if (target) target.click();
-}));
-document.querySelectorAll('.c-carousel__three-column__prev, .c-carousel__three-column__next, .c-carousel__two-column__prev, .c-carousel__two-column__next').forEach(button => {
-  button.setAttribute('role', 'button'); button.tabIndex = 0;
-  const move = () => {
-    const outer = button.closest('.carousel') || button.closest('[class*="carousel"]')?.parentElement;
-    const track = outer?.querySelector('.swiper-wrapper');
-    if (track) track.scrollBy({left: (button.className.includes('__prev') ? -1 : 1) * track.clientWidth / 2, behavior: 'smooth'});
-  };
-  button.addEventListener('click', move);
-  button.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); move(); } });
-});
+
+  const pageConfig = configs[pageName] || configs['index.html'];
+  const formAnchor = document.createElement('section');
+  formAnchor.className = 'compare-form-section';
+  formAnchor.id = 'demande';
+  formAnchor.setAttribute('aria-labelledby', 'compare-form-title');
+  formAnchor.innerHTML = `<div class="container compare-form-layout">
+    <div class="compare-form-copy"><span class="section-eyebrow">VOTRE COMPARAISON, ÉTAPE PAR ÉTAPE</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
+      <ul class="compare-benefits"><li>Un parcours gratuit et sans engagement</li><li>Des offres à comparer selon votre profil</li><li>ComparateurPro n’est pas un assureur</li></ul>
+      <p class="form-unavailable" role="status"><strong>Parcours en préparation :</strong> la réception des demandes n’est pas encore raccordée. N’entrez pas de données personnelles. Aucune information ne sera envoyée ni enregistrée depuis cette page.</p>
+    </div>
+    <form class="compare-form" novalidate>
+      <div class="progress-header"><span class="step-label">Étape 1 sur 2 · Votre besoin</span><span class="progress-value">50 %</span></div><div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><span></span></div>
+      <div class="form-step is-active" data-step="1"><h3>Parlons de votre besoin</h3><p class="form-step-hint">Les champs marqués d’un astérisque sont obligatoires.</p>${pageConfig.fields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
+      <div class="form-step" data-step="2" hidden><h3>Comment vous joindre ?</h3><p class="form-step-hint">Vos coordonnées ne sont pas transmises tant que le service n’est pas configuré.</p>
+        <div class="field"><label for="lead-name">Nom et prénom <span aria-hidden="true">*</span></label><input id="lead-name" name="nom" autocomplete="name" required maxlength="100" placeholder="Votre nom"></div>
+        <div class="field"><label for="lead-company">Entreprise</label><input id="lead-company" name="entreprise" autocomplete="organization" maxlength="120" placeholder="Nom de votre entreprise"></div>
+        <div class="field"><label for="lead-email">E-mail professionnel <span aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@entreprise.fr"></div>
+        <div class="field"><label for="lead-phone">Téléphone (facultatif)</label><input id="lead-phone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9(). -]{8,20}" maxlength="20" placeholder="Votre numéro"></div>
+        <div class="privacy-field"><input id="lead-consent" name="consentement" type="checkbox" required><label for="lead-consent">J’accepte l’utilisation de ces informations pour répondre à ma demande et leur transmission aux destinataires indiqués dans la <a id="lead-privacy" href="#" target="_blank" rel="noopener">notice de confidentialité</a>. <span aria-hidden="true">*</span></label></div>
+        <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Préparer ma demande <span aria-hidden="true">→</span></button></div>
+      </div>
+      <p class="form-feedback" role="status" aria-live="polite"></p>
+      <p class="form-legal">ComparateurPro vous aide à comparer des offres proposées par des assureurs. Il ne porte pas le risque et ne délivre pas les contrats.</p>
+    </form>
+  </div>`;
+
+  const placement = document.querySelector('.needs') || document.querySelector('.page-hero');
+  if (placement) placement.insertAdjacentElement('afterend', formAnchor);
+
+  const form = formAnchor.querySelector('form');
+  const leadConfig = window.COMPARATEURPRO_CONFIG || {};
+  const privacyLink = formAnchor.querySelector('#lead-privacy');
+  if (privacyLink) {
+    if (leadConfig.privacyUrl) {
+      try {
+        const privacyAddress = new URL(leadConfig.privacyUrl, window.location.href);
+        if (privacyAddress.protocol === 'https:' || privacyAddress.origin === window.location.origin) privacyLink.href = privacyAddress.href;
+        else throw new Error('URL de confidentialité invalide');
+      } catch (_) { privacyLink.removeAttribute('href'); privacyLink.textContent = 'notice de confidentialité non publiée'; }
+    } else { privacyLink.removeAttribute('href'); privacyLink.textContent = 'notice de confidentialité non publiée'; }
+  }
+  const integrationReady = Boolean(leadConfig.endpoint && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
+  const availability = formAnchor.querySelector('.form-unavailable');
+  if (integrationReady && availability) {
+    availability.classList.add('form-ready');
+    availability.replaceChildren(document.createElement('strong'), document.createTextNode(' Le formulaire est raccordé. Consultez la notice avant de transmettre vos informations. '));
+    availability.querySelector('strong').textContent = 'Service de demande activé :';
+    const notice = document.createElement('a');
+    notice.href = privacyLink.href;
+    notice.target = '_blank';
+    notice.rel = 'noopener';
+    notice.textContent = 'Notice de confidentialité';
+    availability.append(notice);
+  }
+  if (form) {
+    const feedback = form.querySelector('.form-feedback');
+    const setStep = number => {
+      form.querySelectorAll('.form-step').forEach(step => {
+        const active = Number(step.dataset.step) === number;
+        step.hidden = !active;
+        step.classList.toggle('is-active', active);
+      });
+      const progress = form.querySelector('.progress-track');
+      progress.setAttribute('aria-valuenow', String(number));
+      progress.querySelector('span').style.width = number === 1 ? '50%' : '100%';
+      form.querySelector('.step-label').textContent = number === 1 ? 'Étape 1 sur 2 · Votre besoin' : 'Étape 2 sur 2 · Vos coordonnées';
+      form.querySelector('.progress-value').textContent = number === 1 ? '50 %' : '100 %';
+      feedback.textContent = '';
+      form.querySelector(number === 1 ? '[data-step="1"] select, [data-step="1"] input' : '#lead-name')?.focus();
+    };
+    const validateStep = number => {
+      const step = form.querySelector(`[data-step="${number}"]`);
+      for (const field of step.querySelectorAll('input, select')) {
+        if (!field.checkValidity()) { field.reportValidity(); field.focus(); return false; }
+      }
+      return true;
+    };
+    form.querySelector('.form-next').addEventListener('click', () => {
+      if (validateStep(1)) setStep(2);
+    });
+    form.querySelector('.form-back').addEventListener('click', () => setStep(1));
+    form.querySelectorAll('input, select').forEach(field => field.addEventListener('input', () => {
+      field.setAttribute('aria-invalid', String(!field.checkValidity()));
+    }));
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!validateStep(2) || form.dataset.submitting === 'true') return;
+      const config = leadConfig;
+      if (!integrationReady) {
+        feedback.textContent = 'Demande non transmise : le formulaire de devis n’est pas encore connecté. Aucune donnée n’a été envoyée ou sauvegardée. Merci de ne pas saisir de coordonnées tant que ce service n’est pas ouvert.';
+        feedback.classList.add('is-error');
+        return;
+      }
+      if (!form.querySelector('#lead-consent').checked) {
+        form.querySelector('#lead-consent').reportValidity();
+        return;
+      }
+      form.dataset.submitting = 'true';
+      const submit = form.querySelector('.form-submit');
+      submit.disabled = true;
+      submit.textContent = 'Envoi en cours…';
+      feedback.classList.remove('is-error');
+      const payload = Object.fromEntries(new FormData(form).entries());
+      Object.assign(payload, tracking, {
+        categorie_page: pageConfig.category,
+        page_url: window.location.href,
+        date_demande: new Date().toISOString(),
+        consentement: form.querySelector('#lead-consent').checked,
+        configuration: { responsable: config.controllerName, destinataires: config.recipientsDescription, conservation: config.retentionPeriod, notice_confidentialite: config.privacyUrl }
+      });
+      try {
+        const endpoint = new URL(config.endpoint, window.location.href);
+        if (endpoint.protocol !== 'https:' && endpoint.origin !== window.location.origin) throw new Error('Endpoint non sécurisé');
+        const response = await fetch(endpoint.href, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload), credentials: 'same-origin' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        if (result.success !== true) throw new Error('Réponse métier non confirmée');
+        feedback.textContent = 'Votre demande a bien été transmise. La suite sera assurée par le service destinataire, selon les modalités indiquées.';
+        feedback.classList.add('is-success');
+        form.querySelectorAll('.form-step').forEach(step => { step.hidden = true; });
+        form.querySelector('.progress-header').hidden = true;
+        form.querySelector('.progress-track').hidden = true;
+        form.querySelector('.form-legal').hidden = true;
+        form.reset();
+        if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: 'lead_form_success', lead_category: pageConfig.category });
+      } catch (error) {
+        feedback.textContent = 'L’envoi a échoué. Votre demande n’a pas été confirmée ; réessayez ultérieurement ou contactez le support du site.';
+        feedback.classList.add('is-error');
+      } finally {
+        form.dataset.submitting = 'false';
+        if (!form.querySelector('.progress-header').hidden) {
+          submit.disabled = false;
+          submit.innerHTML = 'Préparer ma demande <span aria-hidden="true">→</span>';
+        }
+      }
+    });
+  }
+})();
