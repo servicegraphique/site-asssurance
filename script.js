@@ -173,7 +173,18 @@
     }
   };
 
-  const pageConfig = configs[pageName] || configs['index.html'];
+  const topicDataElement = document.getElementById('topic-form-data');
+  let topicFormData = null;
+  if (topicDataElement) {
+    try { topicFormData = JSON.parse(topicDataElement.textContent); }
+    catch (_) { topicFormData = null; }
+  }
+  const escapeFieldText = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+  const topicSelect = (id, name, label, options) => `<div class="field"><label for="${id}">${escapeFieldText(label)} <span aria-hidden="true">*</span></label><select id="${id}" name="${name}" required><option value="">Choisissez une réponse</option>${options.map(option => `<option value="${escapeFieldText(option)}">${escapeFieldText(option)}</option>`).join('')}</select></div>`;
+  const topicFields = topicFormData ? topicSelect('lead-topic-need', 'besoin', topicFormData.questionOne, topicFormData.optionsOne) + topicSelect('lead-topic-context', 'contexte', topicFormData.questionTwo, topicFormData.optionsTwo) : '';
+  const pageConfig = topicFormData
+    ? { title: topicFormData.title, intro: 'Précisez ce besoin pour orienter votre comparaison.', category: topicFormData.category, fields: topicFields }
+    : (configs[pageName] || configs['index.html']);
   const formAnchor = document.createElement('section');
   formAnchor.className = 'compare-form-section in-hero-form';
   formAnchor.id = 'demande';
@@ -372,7 +383,7 @@
     section.innerHTML = `<div class="container conversion-cta-inner"><div><span class="section-eyebrow">COMPARATEUR INDÉPENDANT</span><h2>Comparez les offres selon votre besoin</h2><p>Une demande gratuite, sans engagement. Les contrats restent proposés par les assureurs.</p></div><a class="conversion-cta-button" href="#demande">Accéder au formulaire <span aria-hidden="true">→</span></a></div>`;
     return section;
   };
-  const midpoint = document.querySelector('.page-solutions') || document.querySelector('.compare-guide') || document.querySelector('#services')?.closest('.carousel.container');
+  const midpoint = document.querySelector('.page-solutions') || document.querySelector('.compare-guide') || document.querySelector('.topic-detail') || document.querySelector('#services')?.closest('.carousel.container');
   if (midpoint) midpoint.insertAdjacentElement('afterend', makeConversionCta('mid'));
   const footer = document.querySelector('.brand-footer');
   const main = document.querySelector('main');
