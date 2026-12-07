@@ -186,22 +186,17 @@
     ? { title: topicFormData.title, intro: 'Précisez ce besoin pour orienter votre comparaison.', category: topicFormData.category, fields: topicFields }
     : (configs[pageName] || configs['index.html']);
   const formAnchor = document.createElement('section');
-  formAnchor.className = 'compare-form-section in-hero-form';
+  formAnchor.className = 'compare-form-section';
   formAnchor.id = 'demande';
-  formAnchor.setAttribute('aria-labelledby', 'lead-form-label');
+  formAnchor.setAttribute('aria-labelledby', 'compare-form-title');
   formAnchor.innerHTML = `<div class="container compare-form-layout">
     <div class="compare-form-copy"><span class="section-eyebrow">VOTRE COMPARAISON, ÉTAPE PAR ÉTAPE</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
-      <ul class="compare-benefits"><li>Devis gratuits, sans engagement</li><li>Plusieurs offres à comparer selon votre profil</li><li>ComparateurPro est un comparateur indépendant, pas un assureur</li></ul>
+      <ul class="compare-benefits"><li>Questions adaptées à votre besoin</li><li>Parcours en deux étapes</li><li>Les garanties et conditions dépendent de chaque contrat</li></ul>
     </div>
     <form class="compare-form" novalidate>
-      <h2 class="form-card-title" id="lead-form-label">${pageConfig.title}</h2>
-      <div class="form-trustline" aria-label="Repères de comparaison"><span>Devis gratuits</span><span>Plusieurs offres selon le profil</span><span>Sans engagement</span></div>
-      <p class="form-steps-summary">1 Besoin <span aria-hidden="true">→</span> 2 Comparaison <span aria-hidden="true">→</span> 3 Demande de devis</p>
-      <p class="form-placeholders"><strong>[À VALIDER]</strong> Nombre de partenaires · Avis clients · Notice RGPD</p>
-      <p class="form-unavailable" role="status"><strong>Parcours en préparation :</strong> le service de demande n’est pas raccordé. N’entrez pas de données personnelles. Aucune information ne sera envoyée ni enregistrée depuis cette page.</p>
       <div class="progress-header"><span class="step-label">Étape 1 sur 2 · Votre besoin</span><span class="progress-value">50 %</span></div><div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><span></span></div>
       <div class="form-step is-active" data-step="1"><h3>1. Votre besoin</h3><p class="form-step-hint">Les champs marqués d’un astérisque sont obligatoires.</p>${pageConfig.fields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
-      <div class="form-step" data-step="2" hidden><h3>2. Vos coordonnées</h3><p class="form-step-hint">Vos coordonnées ne sont pas transmises tant que le service n’est pas configuré.</p>
+      <div class="form-step" data-step="2" hidden><h3>2. Vos coordonnées</h3><p class="form-step-hint">Renseignez vos coordonnées pour poursuivre votre demande.</p>
         <div class="field"><label for="lead-name">Nom et prénom <span aria-hidden="true">*</span></label><input id="lead-name" name="nom" autocomplete="name" required maxlength="100" placeholder="Votre nom"></div>
         <div class="field"><label for="lead-company">Entreprise</label><input id="lead-company" name="entreprise" autocomplete="organization" maxlength="120" placeholder="Nom de votre entreprise"></div>
         <div class="field"><label for="lead-email">E-mail professionnel <span aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@entreprise.fr"></div>
@@ -214,25 +209,8 @@
     </form>
   </div>`;
 
-  const detailHero = document.querySelector('.page-hero .page-hero-content');
-  const homeHeroGrid = document.querySelector('.c-stage--with-navigation .c-stage__content__grid');
-  if (detailHero) {
-    const copy = document.createElement('div');
-    copy.className = 'page-hero-copy';
-    while (detailHero.firstChild) copy.append(detailHero.firstChild);
-    detailHero.classList.add('page-hero-with-form');
-    detailHero.append(copy, formAnchor);
-    detailHero.closest('.page-hero')?.classList.add('page-hero-conversion');
-  } else if (homeHeroGrid) {
-    const copy = document.createElement('div');
-    copy.className = 'home-hero-copy';
-    while (homeHeroGrid.firstChild) copy.append(homeHeroGrid.firstChild);
-    homeHeroGrid.append(copy, formAnchor);
-    document.querySelector('.c-stage--with-navigation')?.classList.add('home-hero-conversion');
-  } else {
-    const placement = document.querySelector('.needs') || document.querySelector('.page-hero');
-    if (placement) placement.insertAdjacentElement('afterend', formAnchor);
-  }
+  const placement = document.querySelector('.stage') || document.querySelector('.page-hero') || document.querySelector('.c-stage--with-navigation');
+  if (placement) placement.insertAdjacentElement('afterend', formAnchor);
 
   const form = formAnchor.querySelector('form');
   const leadConfig = window.COMPARATEURPRO_CONFIG || {};
@@ -247,19 +225,12 @@
     } else { privacyLink.removeAttribute('href'); privacyLink.textContent = 'notice de confidentialité non publiée'; }
   }
   const integrationReady = Boolean(leadConfig.endpoint && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
-  const availability = formAnchor.querySelector('.form-unavailable');
-  if (integrationReady && availability) {
-    const contactHint = formAnchor.querySelector('[data-step="2"] .form-step-hint');
+  if (!integrationReady) {
+    const contactStep = form.querySelector('[data-step="2"]');
+    contactStep.innerHTML = `<h3>2. Disponibilité</h3><p class="form-step-hint">Le service de demande de devis n’est pas encore ouvert.</p><div class="form-actions"><button type="button" class="form-back">← Retour</button></div>`;
+  } else {
+    const contactHint = form.querySelector('[data-step="2"] .form-step-hint');
     if (contactHint) contactHint.textContent = 'Vos coordonnées seront transmises au service indiqué dans la notice après votre accord.';
-    availability.classList.add('form-ready');
-    availability.replaceChildren(document.createElement('strong'), document.createTextNode(' Le formulaire est raccordé. Consultez la notice avant de transmettre vos informations. '));
-    availability.querySelector('strong').textContent = 'Service de demande activé :';
-    const notice = document.createElement('a');
-    notice.href = privacyLink.href;
-    notice.target = '_blank';
-    notice.rel = 'noopener';
-    notice.textContent = 'Notice de confidentialité';
-    availability.append(notice);
   }
   const pushTrackingEvent = (eventName, extra = {}) => {
     if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: eventName, page_path: window.location.pathname, ...extra });
@@ -295,10 +266,13 @@
       const progress = form.querySelector('.progress-track');
       progress.setAttribute('aria-valuenow', String(number));
       progress.querySelector('span').style.width = number === 1 ? '50%' : '100%';
-      form.querySelector('.step-label').textContent = number === 1 ? 'Étape 1 sur 2 · Votre besoin' : 'Étape 2 sur 2 · Vos coordonnées';
+      form.querySelector('.step-label').textContent = number === 1 ? 'Étape 1 sur 2 · Votre besoin' : (integrationReady ? 'Étape 2 sur 2 · Vos coordonnées' : 'Étape 2 sur 2 · Disponibilité');
       form.querySelector('.progress-value').textContent = number === 1 ? '50 %' : '100 %';
       feedback.textContent = '';
-      form.querySelector(number === 1 ? '[data-step="1"] select, [data-step="1"] input' : '#lead-name')?.focus();
+      const focusTarget = number === 1
+        ? form.querySelector('[data-step="1"] select, [data-step="1"] input')
+        : form.querySelector(integrationReady ? '#lead-name' : '[data-step="2"] .form-back');
+      focusTarget?.focus();
     };
     const validateStep = number => {
       const step = form.querySelector(`[data-step="${number}"]`);
@@ -319,7 +293,7 @@
       if (!validateStep(2) || form.dataset.submitting === 'true') return;
       const config = leadConfig;
       if (!integrationReady) {
-        feedback.textContent = 'Demande non transmise : le formulaire de devis n’est pas encore connecté. Aucune donnée n’a été envoyée ou sauvegardée. Merci de ne pas saisir de coordonnées tant que ce service n’est pas ouvert.';
+        feedback.textContent = 'Le service de demande de devis n’est pas encore disponible.';
         feedback.classList.add('is-error');
         return;
       }
