@@ -2,7 +2,7 @@
 
 ## État constaté dans le dépôt
 
-Le site est statique. Il comprend maintenant 23 pages dédiées aux garanties secondaires, 4 pages métiers (start-ups, associations, sport et franchises) et 2 vues d’ensemble dédiées aux professionnels et entreprises. Chacune a des questions de qualification adaptées. L’audit des fichiers ne révèle ni endpoint de devis, ni CRM, ni service de notification, ni configuration GTM/Google Analytics, ni politique de confidentialité ou mentions légales associées au formulaire. Aucune soumission ou notification n’est donc simulée. Sans configuration, le parcours valide les champs, mais affiche clairement qu’aucune donnée n’est envoyée ou conservée. Ne pas recueillir de vraies coordonnées avant l’activation documentée de l’intégration.
+Le site est statique. Il comprend 23 pages dédiées aux garanties secondaires, 4 pages métiers (start-ups, associations, sport et franchises) et 2 vues d’ensemble dédiées aux professionnels et entreprises. Chaque formulaire comporte trois étapes : choix du besoin, choix des solutions puis coordonnées complètes ; tous les champs des trois étapes sont obligatoires. L’audit des fichiers ne révèle ni endpoint de devis, ni CRM, ni service de notification, ni configuration GTM/Google Analytics, ni politique de confidentialité ou mentions légales associées au formulaire. Sans configuration documentée, les champs de coordonnées restent désactivés et aucune donnée personnelle n’est collectée ou envoyée. Une demande n’est confirmée qu’après une réponse positive du service réel.
 
 ## Configuration front-end attendue
 
