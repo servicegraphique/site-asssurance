@@ -164,28 +164,38 @@
       fields: `<div class="field"><label for="lead-territory">Votre territoire <span aria-hidden="true">*</span></label><select id="lead-territory" name="territoire" required><option value="">Sélectionnez votre territoire</option><option>Guadeloupe</option><option>Martinique</option><option>Guyane</option><option>La Réunion</option><option>Mayotte</option><option>Autre territoire ultramarin</option></select></div>
       <div class="field"><label for="lead-need">Votre besoin <span aria-hidden="true">*</span></label><select id="lead-need" name="besoin" required><option value="">Sélectionnez une protection</option><option>Protection de l’activité / des biens</option><option>Risques climatiques et naturels</option><option>Santé / prévoyance</option><option>Assurance des salariés</option><option>Je souhaite être orienté</option></select></div>
       <div class="field"><label for="lead-sector">Votre secteur d’activité</label><select id="lead-sector" name="secteur"><option value="">Sélectionnez un secteur (facultatif)</option><option>Artisanat / commerce</option><option>Services / professions libérales</option><option>Association / sport</option><option>Autre</option></select></div>`
+    },
+    'comparatifs.html': {
+      title: 'Comparez les offres d’assurance', intro: 'Précisez votre activité pour orienter la comparaison.', category: 'Comparatifs multi-catégories',
+      fields: `<div class="field"><label for="lead-category">Votre besoin principal <span aria-hidden="true">*</span></label><select id="lead-category" name="besoin" required><option value="">Sélectionnez un besoin</option><option>Protection de l’activité</option><option>Assurance du dirigeant</option><option>Assurance des salariés</option><option>Assurance-crédit</option><option>Assurances en Outre-mer</option></select></div>
+      <div class="field"><label for="lead-sector">Votre secteur d’activité <span aria-hidden="true">*</span></label><select id="lead-sector" name="secteur" required><option value="">Sélectionnez un secteur</option><option>Artisanat / bâtiment</option><option>Commerce / services</option><option>Profession libérale</option><option>Association / sport</option><option>Industrie / transport</option><option>Autre activité</option></select></div>
+      <div class="field"><label for="lead-size">Effectif de l’entreprise</label><select id="lead-size" name="effectif"><option value="">Sélectionnez une tranche</option><option>Je travaille seul</option><option>2 à 9 personnes</option><option>10 à 49 personnes</option><option>50 personnes ou plus</option></select></div>`
     }
   };
 
   const pageConfig = configs[pageName] || configs['index.html'];
   const formAnchor = document.createElement('section');
-  formAnchor.className = 'compare-form-section';
+  formAnchor.className = 'compare-form-section in-hero-form';
   formAnchor.id = 'demande';
-  formAnchor.setAttribute('aria-labelledby', 'compare-form-title');
+  formAnchor.setAttribute('aria-labelledby', 'lead-form-label');
   formAnchor.innerHTML = `<div class="container compare-form-layout">
     <div class="compare-form-copy"><span class="section-eyebrow">VOTRE COMPARAISON, ÉTAPE PAR ÉTAPE</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
-      <ul class="compare-benefits"><li>Un parcours gratuit et sans engagement</li><li>Des offres à comparer selon votre profil</li><li>ComparateurPro n’est pas un assureur</li></ul>
-      <p class="form-unavailable" role="status"><strong>Parcours en préparation :</strong> la réception des demandes n’est pas encore raccordée. N’entrez pas de données personnelles. Aucune information ne sera envoyée ni enregistrée depuis cette page.</p>
+      <ul class="compare-benefits"><li>Devis gratuits, sans engagement</li><li>Plusieurs offres à comparer selon votre profil</li><li>ComparateurPro est un comparateur indépendant, pas un assureur</li></ul>
     </div>
     <form class="compare-form" novalidate>
+      <h2 class="form-card-title" id="lead-form-label">${pageConfig.title}</h2>
+      <div class="form-trustline" aria-label="Repères de comparaison"><span>Devis gratuits</span><span>Plusieurs offres selon le profil</span><span>Sans engagement</span></div>
+      <p class="form-steps-summary">1 Besoin <span aria-hidden="true">→</span> 2 Comparaison <span aria-hidden="true">→</span> 3 Demande de devis</p>
+      <p class="form-placeholders"><strong>[À VALIDER]</strong> Nombre de partenaires · Avis clients · Notice RGPD</p>
+      <p class="form-unavailable" role="status"><strong>Parcours en préparation :</strong> le service de demande n’est pas raccordé. N’entrez pas de données personnelles. Aucune information ne sera envoyée ni enregistrée depuis cette page.</p>
       <div class="progress-header"><span class="step-label">Étape 1 sur 2 · Votre besoin</span><span class="progress-value">50 %</span></div><div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><span></span></div>
-      <div class="form-step is-active" data-step="1"><h3>Parlons de votre besoin</h3><p class="form-step-hint">Les champs marqués d’un astérisque sont obligatoires.</p>${pageConfig.fields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
-      <div class="form-step" data-step="2" hidden><h3>Comment vous joindre ?</h3><p class="form-step-hint">Vos coordonnées ne sont pas transmises tant que le service n’est pas configuré.</p>
+      <div class="form-step is-active" data-step="1"><h3>1. Votre besoin</h3><p class="form-step-hint">Les champs marqués d’un astérisque sont obligatoires.</p>${pageConfig.fields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
+      <div class="form-step" data-step="2" hidden><h3>2. Vos coordonnées</h3><p class="form-step-hint">Vos coordonnées ne sont pas transmises tant que le service n’est pas configuré.</p>
         <div class="field"><label for="lead-name">Nom et prénom <span aria-hidden="true">*</span></label><input id="lead-name" name="nom" autocomplete="name" required maxlength="100" placeholder="Votre nom"></div>
         <div class="field"><label for="lead-company">Entreprise</label><input id="lead-company" name="entreprise" autocomplete="organization" maxlength="120" placeholder="Nom de votre entreprise"></div>
         <div class="field"><label for="lead-email">E-mail professionnel <span aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@entreprise.fr"></div>
         <div class="field"><label for="lead-phone">Téléphone (facultatif)</label><input id="lead-phone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9(). -]{8,20}" maxlength="20" placeholder="Votre numéro"></div>
-        <div class="privacy-field"><input id="lead-consent" name="consentement" type="checkbox" required><label for="lead-consent">J’accepte l’utilisation de ces informations pour répondre à ma demande et leur transmission aux destinataires indiqués dans la <a id="lead-privacy" href="#" target="_blank" rel="noopener">notice de confidentialité</a>. <span aria-hidden="true">*</span></label></div>
+        <div class="privacy-field"><input id="lead-consent" name="consentement" type="checkbox" required><label for="lead-consent">J’accepte l’utilisation de ces informations pour répondre à ma demande et leur transmission aux destinataires indiqués dans la <a id="lead-privacy" target="_blank" rel="noopener">notice de confidentialité</a>. <span aria-hidden="true">*</span></label></div>
         <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Préparer ma demande <span aria-hidden="true">→</span></button></div>
       </div>
       <p class="form-feedback" role="status" aria-live="polite"></p>
@@ -193,8 +203,25 @@
     </form>
   </div>`;
 
-  const placement = document.querySelector('.needs') || document.querySelector('.page-hero');
-  if (placement) placement.insertAdjacentElement('afterend', formAnchor);
+  const detailHero = document.querySelector('.page-hero .page-hero-content');
+  const homeHeroGrid = document.querySelector('.c-stage--with-navigation .c-stage__content__grid');
+  if (detailHero) {
+    const copy = document.createElement('div');
+    copy.className = 'page-hero-copy';
+    while (detailHero.firstChild) copy.append(detailHero.firstChild);
+    detailHero.classList.add('page-hero-with-form');
+    detailHero.append(copy, formAnchor);
+    detailHero.closest('.page-hero')?.classList.add('page-hero-conversion');
+  } else if (homeHeroGrid) {
+    const copy = document.createElement('div');
+    copy.className = 'home-hero-copy';
+    while (homeHeroGrid.firstChild) copy.append(homeHeroGrid.firstChild);
+    homeHeroGrid.append(copy, formAnchor);
+    document.querySelector('.c-stage--with-navigation')?.classList.add('home-hero-conversion');
+  } else {
+    const placement = document.querySelector('.needs') || document.querySelector('.page-hero');
+    if (placement) placement.insertAdjacentElement('afterend', formAnchor);
+  }
 
   const form = formAnchor.querySelector('form');
   const leadConfig = window.COMPARATEURPRO_CONFIG || {};
@@ -211,6 +238,8 @@
   const integrationReady = Boolean(leadConfig.endpoint && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
   const availability = formAnchor.querySelector('.form-unavailable');
   if (integrationReady && availability) {
+    const contactHint = formAnchor.querySelector('[data-step="2"] .form-step-hint');
+    if (contactHint) contactHint.textContent = 'Vos coordonnées seront transmises au service indiqué dans la notice après votre accord.';
     availability.classList.add('form-ready');
     availability.replaceChildren(document.createElement('strong'), document.createTextNode(' Le formulaire est raccordé. Consultez la notice avant de transmettre vos informations. '));
     availability.querySelector('strong').textContent = 'Service de demande activé :';
@@ -221,8 +250,31 @@
     notice.textContent = 'Notice de confidentialité';
     availability.append(notice);
   }
+  const pushTrackingEvent = (eventName, extra = {}) => {
+    if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: eventName, page_path: window.location.pathname, ...extra });
+  };
+  let formStarted = false;
+  let formViewed = false;
   if (form) {
     const feedback = form.querySelector('.form-feedback');
+    form.addEventListener('input', () => {
+      if (formStarted) return;
+      formStarted = true;
+      pushTrackingEvent('comparison_form_start', { form_category: pageConfig.category });
+    }, { once: true });
+    form.addEventListener('submit', () => pushTrackingEvent('comparison_form_submit_attempt', { form_category: pageConfig.category }));
+    if ('IntersectionObserver' in window) {
+      const formObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting) && !formViewed) {
+          formViewed = true;
+          pushTrackingEvent('comparison_form_view', { form_category: pageConfig.category });
+        }
+      }, { threshold: 0.25 });
+      formObserver.observe(formAnchor);
+    } else {
+      formViewed = true;
+      pushTrackingEvent('comparison_form_view', { form_category: pageConfig.category });
+    }
     const setStep = number => {
       form.querySelectorAll('.form-step').forEach(step => {
         const active = Number(step.dataset.step) === number;
@@ -303,5 +355,40 @@
         }
       }
     });
+  }
+
+  document.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href]');
+    if (!anchor) return;
+    let destination;
+    try { destination = new URL(anchor.href, window.location.href); } catch (_) { return; }
+    if (destination.hash === '#demande') pushTrackingEvent('comparison_cta_click', { cta_location: anchor.className || 'link' });
+  });
+
+  const makeConversionCta = (position) => {
+    const section = document.createElement('section');
+    section.className = `conversion-cta conversion-cta-${position}`;
+    section.setAttribute('aria-label', 'Accès au formulaire de comparaison');
+    section.innerHTML = `<div class="container conversion-cta-inner"><div><span class="section-eyebrow">COMPARATEUR INDÉPENDANT</span><h2>Comparez les offres selon votre besoin</h2><p>Une demande gratuite, sans engagement. Les contrats restent proposés par les assureurs.</p></div><a class="conversion-cta-button" href="#demande">Accéder au formulaire <span aria-hidden="true">→</span></a></div>`;
+    return section;
+  };
+  const midpoint = document.querySelector('.page-solutions') || document.querySelector('.compare-guide') || document.querySelector('#services')?.closest('.carousel.container');
+  if (midpoint) midpoint.insertAdjacentElement('afterend', makeConversionCta('mid'));
+  const footer = document.querySelector('.brand-footer');
+  const main = document.querySelector('main');
+  if (main) main.append(makeConversionCta('end'));
+  else if (footer) footer.insertAdjacentElement('beforebegin', makeConversionCta('end'));
+
+  const stickyCta = document.createElement('a');
+  stickyCta.className = 'sticky-compare-cta';
+  stickyCta.href = '#demande';
+  stickyCta.innerHTML = 'Comparer gratuitement <span aria-hidden="true">↑</span>';
+  stickyCta.setAttribute('aria-label', 'Revenir au formulaire de comparaison');
+  document.body.append(stickyCta);
+  if ('IntersectionObserver' in window) {
+    const stickyObserver = new IntersectionObserver(entries => {
+      stickyCta.hidden = entries.some(entry => entry.isIntersecting && entry.intersectionRatio > 0.2);
+    }, { threshold: [0, 0.2, 0.4] });
+    stickyObserver.observe(formAnchor);
   }
 })();
