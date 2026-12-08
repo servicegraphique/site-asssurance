@@ -2,6 +2,30 @@
   'use strict';
 
   window.dataLayer = window.dataLayer || [];
+  const CONSENT_STORAGE_KEY = 'comparateurpro_cookie_choice_v1';
+  let storedConsent = {};
+  try { storedConsent = JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY) || '{}') || {}; } catch (_) { storedConsent = {}; }
+  const externalConsentWasSet = typeof window.COMPARATEURPRO_ANALYTICS_CONSENT === 'boolean' || typeof window.COMPARATEURPRO_MARKETING_CONSENT === 'boolean';
+  window.COMPARATEURPRO_ANALYTICS_CONSENT = typeof window.COMPARATEURPRO_ANALYTICS_CONSENT === 'boolean' ? window.COMPARATEURPRO_ANALYTICS_CONSENT : storedConsent.analytics === true;
+  window.COMPARATEURPRO_MARKETING_CONSENT = typeof window.COMPARATEURPRO_MARKETING_CONSENT === 'boolean' ? window.COMPARATEURPRO_MARKETING_CONSENT : storedConsent.marketing === true;
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag('consent', 'default', {
+    analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500
+  });
+  const standardCrmEndpointDefault = 'https://mc.hellolead.pro/mon_compte/api/webflow/get_information.php';
+  const standardSheetsEndpointDefault = 'https://script.google.com/macros/s/AKfycbwrbyCb9-cAmIRPGNvnb-aM-CkhQAerrkfP3_HSw-ewmThxsn4vbZt5daaq2aOnL01a1w/exec';
+  const standardSmsEndpointDefault = 'https://mc.hellolead.pro/mon_compte/api/smspartner/envoi_code_verification.php';
+  window.COMPARATEURPRO_CONFIG = Object.assign({
+    crmEndpoint: standardCrmEndpointDefault,
+    crmMode: 'nocors',
+    crmFormIdBase: 'a90175559945824',
+    sheetsEndpoint: standardSheetsEndpointDefault,
+    smsEndpoint: standardSmsEndpointDefault,
+    requireSmsVerification: true,
+    gtmId: 'GTM-53SH7D7F',
+    privacyUrl: 'https://www.comparateurpro.fr/politique-de-confidentialite-donnees-personnelles/'
+  }, window.COMPARATEURPRO_CONFIG || {});
   const nav = document.querySelector('#navigation');
   const mobileToggle = document.querySelector('.menu-toggle');
   const menuButtons = document.querySelectorAll('.activity-toggle, .section-toggle');
@@ -253,7 +277,7 @@
         <div class="field"><label for="lead-email">E-mail professionnel <span aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@entreprise.fr"></div>
         <div class="field"><label for="lead-phone">Téléphone <span aria-hidden="true">*</span></label><input id="lead-phone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9(). -]{8,20}" required maxlength="20" placeholder="Votre numéro"></div>
         <div class="privacy-field"><input id="lead-consent" name="consentement" type="checkbox" required><label for="lead-consent">J’accepte l’utilisation de ces informations pour répondre à ma demande et leur transmission aux destinataires indiqués dans la <a id="lead-privacy" target="_blank" rel="noopener">notice de confidentialité</a>. <span aria-hidden="true">*</span></label></div>
-        <p class="form-unavailable" id="form-unavailable-note" role="status">Le service de mise en relation n’est pas encore configuré. Vos coordonnées ne sont pas collectées.</p>
+        <p class="form-unavailable" id="form-unavailable-note" role="status">Le service de mise en relation ne peut pas recevoir les demandes pour le moment. Vos coordonnées ne sont pas collectées.</p>
         <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Envoyer ma demande <span aria-hidden="true">→</span></button></div>
       </div>
       <p class="form-feedback" role="status" aria-live="polite"></p>
@@ -293,8 +317,8 @@
     }
   });
   const leadConfig = window.COMPARATEURPRO_CONFIG || {};
-  const standardCrmEndpoint = 'https://mc.hellolead.pro/mon_compte/api/webflow/get_information.php';
-  const crmEndpoint = leadConfig.crmEndpoint || standardCrmEndpoint;
+  const crmEndpoint = leadConfig.crmEndpoint || standardCrmEndpointDefault;
+  const sheetsEndpoint = leadConfig.sheetsEndpoint || standardSheetsEndpointDefault;
   const crmMode = leadConfig.crmMode || 'nocors';
   const crmSuffixByForm = {
     'protection-activite.html': 'b',
@@ -325,7 +349,7 @@
   const smsRequiredByConfig = leadConfig.requireSmsVerification !== false;
   const smsConfigured = !smsRequiredByConfig || Boolean(leadConfig.smsEndpoint || window.SMS_VERIFICATION_CONFIG?.apiUrl);
   const crmCanConfirm = Boolean(crmEndpoint && crmFormId && crmMode === 'cors');
-  const integrationReady = Boolean((leadConfig.sheetsEndpoint || crmCanConfirm) && smsConfigured && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
+  const integrationReady = Boolean((sheetsEndpoint || crmCanConfirm) && smsConfigured && privacyLink?.hasAttribute('href'));
   const contactStep = form.querySelector('[data-step="2"]');
   const unavailableNote = form.querySelector('#form-unavailable-note');
   if (!integrationReady) {
@@ -337,11 +361,8 @@
     if (contactHint) contactHint.textContent = 'Vos coordonnées seront transmises au service indiqué dans la notice après votre accord.';
   }
   let gtmLoaded = false;
-  window.comparateurProUpdateAnalyticsConsent = allowed => {
-    window.COMPARATEURPRO_ANALYTICS_CONSENT = allowed === true;
-    refreshTrackingConsent();
-    if (!window.COMPARATEURPRO_ANALYTICS_CONSENT) return;
-    if (gtmLoaded || !/^GTM-[A-Z0-9]+$/.test(leadConfig.gtmId || '')) return;
+  const ensureGtmLoaded = () => {
+    if (gtmLoaded || !(window.COMPARATEURPRO_ANALYTICS_CONSENT || window.COMPARATEURPRO_MARKETING_CONSENT) || !/^GTM-[A-Z0-9]+$/.test(leadConfig.gtmId || '')) return;
     gtmLoaded = true;
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     const script = document.createElement('script');
@@ -349,7 +370,85 @@
     script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(leadConfig.gtmId)}`;
     document.head.appendChild(script);
   };
-  if (window.COMPARATEURPRO_ANALYTICS_CONSENT === true) window.comparateurProUpdateAnalyticsConsent(true);
+  const updateMarketingAttributionConsent = window.comparateurProUpdateMarketingConsent;
+  window.comparateurProUpdateAnalyticsConsent = allowed => {
+    window.COMPARATEURPRO_ANALYTICS_CONSENT = allowed === true;
+    window.gtag('consent', 'update', { analytics_storage: window.COMPARATEURPRO_ANALYTICS_CONSENT ? 'granted' : 'denied' });
+    refreshTrackingConsent();
+    ensureGtmLoaded();
+  };
+  window.comparateurProUpdateMarketingConsent = allowed => {
+    window.COMPARATEURPRO_MARKETING_CONSENT = allowed === true;
+    if (typeof updateMarketingAttributionConsent === 'function') updateMarketingAttributionConsent(allowed);
+    window.gtag('consent', 'update', {
+      ad_storage: window.COMPARATEURPRO_MARKETING_CONSENT ? 'granted' : 'denied',
+      ad_user_data: window.COMPARATEURPRO_MARKETING_CONSENT ? 'granted' : 'denied',
+      ad_personalization: window.COMPARATEURPRO_MARKETING_CONSENT ? 'granted' : 'denied'
+    });
+    ensureGtmLoaded();
+  };
+  const saveCookieChoices = (analytics, marketing) => {
+    const choice = { choiceMade: true, analytics: analytics === true, marketing: marketing === true, savedAt: new Date().toISOString() };
+    try { localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(choice)); } catch (_) { /* Consent still applies in-memory for this page view. */ }
+    window.comparateurProUpdateAnalyticsConsent(choice.analytics);
+    window.comparateurProUpdateMarketingConsent(choice.marketing);
+  };
+  const showCookiePreferences = () => {
+    const existingBanner = document.getElementById('comparateurpro-cookie-banner');
+    if (existingBanner) {
+      existingBanner.hidden = false;
+      document.querySelectorAll('.cp-cookie-settings').forEach(button => { button.hidden = true; });
+      existingBanner.querySelector('[data-choice="save"]')?.focus();
+      return;
+    }
+    const style = document.createElement('style');
+    style.id = 'comparateurpro-cookie-style';
+    style.textContent = '.cp-cookie-banner{position:fixed;z-index:9999;inset:auto 0 0;background:#fff;color:#152b45;box-shadow:0 -8px 28px #10294326;border-top:1px solid #d8e1eb;padding:18px 22px;font:14px/1.5 Arial,sans-serif}.cp-cookie-inner{max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(220px,1fr) auto;gap:18px;align-items:center}.cp-cookie-banner p{margin:5px 0}.cp-cookie-options{display:grid;gap:6px}.cp-cookie-actions{display:flex;gap:8px;flex-wrap:wrap}.cp-cookie-actions button,.cp-cookie-settings{border:1px solid #1b5fd9;border-radius:5px;padding:9px 12px;font-weight:600;cursor:pointer}.cp-cookie-actions button{background:#1b5fd9;color:#fff}.cp-cookie-actions button[data-choice=reject]{background:#fff;color:#1b5fd9}.cp-cookie-settings{position:fixed;z-index:9998;bottom:12px;left:12px;background:#fff;color:#1b5fd9}.cp-cookie-banner[hidden],.cp-cookie-settings[hidden]{display:none}@media(max-width:760px){.cp-cookie-inner{grid-template-columns:1fr}.cp-cookie-actions button{flex:1}}';
+    if (!document.getElementById(style.id)) document.head.appendChild(style);
+    const banner = document.createElement('section');
+    banner.id = 'comparateurpro-cookie-banner';
+    banner.className = 'cp-cookie-banner';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Préférences de confidentialité');
+    banner.innerHTML = `<div class="cp-cookie-inner"><div><strong>Vos préférences de confidentialité</strong><p>Choisissez si ComparateurPro peut utiliser des traceurs de mesure d’audience et de publicité. Votre choix peut être modifié ultérieurement.</p><a href="${privacyLink.href}" target="_blank" rel="noopener">Politique de confidentialité</a></div><div class="cp-cookie-options"><label><input type="checkbox" data-consent="analytics"> Mesure d’audience</label><label><input type="checkbox" data-consent="marketing"> Publicité et attribution des campagnes</label></div><div class="cp-cookie-actions"><button type="button" data-choice="reject">Tout refuser</button><button type="button" data-choice="save">Enregistrer</button><button type="button" data-choice="accept">Tout accepter</button></div></div>`;
+    document.body.appendChild(banner);
+    const settings = document.createElement('button');
+    settings.type = 'button';
+    settings.className = 'cp-cookie-settings';
+    settings.textContent = 'Cookies';
+    settings.setAttribute('aria-label', 'Modifier les préférences de cookies');
+    settings.hidden = true;
+    document.body.appendChild(settings);
+    document.querySelectorAll('.cp-cookie-settings').forEach(button => { button.hidden = true; });
+    const close = (analytics, marketing) => {
+      saveCookieChoices(analytics, marketing);
+      banner.hidden = true;
+      settings.hidden = false;
+    };
+    banner.querySelector('[data-choice="reject"]').addEventListener('click', () => close(false, false));
+    banner.querySelector('[data-choice="accept"]').addEventListener('click', () => close(true, true));
+    banner.querySelector('[data-choice="save"]').addEventListener('click', () => close(banner.querySelector('[data-consent="analytics"]').checked, banner.querySelector('[data-consent="marketing"]').checked));
+    settings.addEventListener('click', () => {
+      banner.querySelector('[data-consent="analytics"]').checked = window.COMPARATEURPRO_ANALYTICS_CONSENT === true;
+      banner.querySelector('[data-consent="marketing"]').checked = window.COMPARATEURPRO_MARKETING_CONSENT === true;
+      banner.hidden = false;
+      settings.hidden = true;
+      banner.querySelector('[data-choice="save"]').focus();
+    });
+  };
+  if (storedConsent.choiceMade === true || externalConsentWasSet) {
+    window.comparateurProUpdateAnalyticsConsent(window.COMPARATEURPRO_ANALYTICS_CONSENT === true);
+    window.comparateurProUpdateMarketingConsent(window.COMPARATEURPRO_MARKETING_CONSENT === true);
+    const settings = document.createElement('button');
+    settings.type = 'button';
+    settings.className = 'cp-cookie-settings';
+    settings.textContent = 'Cookies';
+    settings.setAttribute('aria-label', 'Modifier les préférences de cookies');
+    document.body.appendChild(settings);
+    settings.addEventListener('click', showCookiePreferences);
+  } else {
+    showCookiePreferences();
+  }
   const pushTrackingEvent = (eventName, extra = {}) => {
     if (window.COMPARATEURPRO_ANALYTICS_CONSENT === true) window.dataLayer.push({ event: eventName, page_path: window.location.pathname, ...extra });
   };
@@ -520,9 +619,9 @@
           }).finally(() => { if (timer) window.clearTimeout(timer); });
       };
       const deliverSheet = () => {
-        if (!config.sheetsEndpoint) return Promise.reject(new Error('Google Sheets non configuré'));
+        if (!sheetsEndpoint) return Promise.reject(new Error('Google Sheets non configuré'));
         let endpoint;
-        try { endpoint = new URL(config.sheetsEndpoint, window.location.href); }
+        try { endpoint = new URL(sheetsEndpoint, window.location.href); }
         catch (_) { return Promise.reject(new Error('URL Google Sheets invalide')); }
         if (endpoint.protocol !== 'https:' && endpoint.origin !== window.location.origin) return Promise.reject(new Error('Destination non sécurisée'));
         const body = new URLSearchParams();
@@ -548,7 +647,7 @@
         form.querySelector('.progress-header').hidden = true;
         form.querySelector('.progress-track').hidden = true;
         form.querySelector('.form-legal').hidden = true;
-        pushTrackingEvent('formulaire_lead', { form_id: config.crmFormId || 'comparateurpro-referral', form_name: 'ComparateurPro referral form', lead_type: 'standard', telephone_verifie: data.telephone_verifie === 'oui', categorie: pageConfig.category, submission_duration_ms: Math.round(performance.now() - submissionStartedAt) });
+        pushTrackingEvent('formulaire_lead', { form_id: crmFormId, form_name: `ComparateurPro ${pageConfig.category}`, lead_type: 'standard', telephone_verifie: data.telephone_verifie === 'oui', categorie: pageConfig.category, submission_duration_ms: Math.round(performance.now() - submissionStartedAt) });
       } catch (_) {
         feedback.textContent = 'Nous n’avons pas pu confirmer la transmission. Vérifiez votre connexion puis réessayez ou contactez le site.';
         feedback.classList.add('is-error');
@@ -574,7 +673,7 @@
     const section = document.createElement('section');
     section.className = `conversion-cta conversion-cta-${position}`;
     section.setAttribute('aria-label', 'Préparation d’une demande de mise en relation avec un assureur');
-    section.innerHTML = `<div class="container conversion-cta-inner"><div><span class="section-eyebrow">MISE EN RELATION EN ASSURANCE</span><h2>Présentez votre besoin aux assureurs</h2><p>Le service de transmission n’est pas encore activé. Lorsqu’il le sera, un ou plusieurs assureurs pourront étudier votre demande selon les partenaires disponibles ; chacun décidera librement des suites à donner.</p></div><a class="conversion-cta-button" href="#demande">Préparer ma demande <span aria-hidden="true">→</span></a></div>`;
+    section.innerHTML = `<div class="container conversion-cta-inner"><div><span class="section-eyebrow">MISE EN RELATION EN ASSURANCE</span><h2>Présentez votre besoin aux assureurs</h2><p>Après transmission, un ou plusieurs assureurs peuvent étudier votre demande selon les partenaires disponibles ; chacun décide librement des suites à donner.</p></div><a class="conversion-cta-button" href="#demande">Préparer ma demande <span aria-hidden="true">→</span></a></div>`;
     return section;
   };
   const midpoint = document.querySelector('.page-solutions') || document.querySelector('.compare-guide') || document.querySelector('.topic-detail') || document.querySelector('#services')?.closest('.carousel.container');
