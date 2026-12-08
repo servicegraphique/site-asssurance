@@ -130,7 +130,7 @@
   const pageName = window.location.pathname.split('/').pop() || 'index.html';
   const configs = {
     'index.html': {
-      title: 'Trouvez les assurances à comparer', intro: 'Quelques repères suffisent pour orienter votre recherche.', category: 'Assurance professionnelle',
+      title: 'Faites étudier vos besoins en assurance', intro: 'Décrivez votre activité pour préparer une demande auprès des assureurs.', category: 'Assurance professionnelle',
       fields: `<div class="field"><label for="lead-category">Votre besoin principal <span aria-hidden="true">*</span></label><select id="lead-category" name="besoin" required><option value="">Sélectionnez un besoin</option><option>Protection de l’activité</option><option>Assurance du dirigeant</option><option>Assurance des salariés</option><option>Assurance-crédit</option><option>Assurances en Outre-mer</option></select></div>
       <div class="field"><label for="lead-activity">Votre secteur d’activité <span aria-hidden="true">*</span></label><select id="lead-activity" name="secteur" required><option value="">Sélectionnez un secteur</option><option>Artisanat / bâtiment</option><option>Commerce / services</option><option>Profession libérale</option><option>Association / sport</option><option>Industrie / transport</option><option>Autre activité</option></select></div>
       <div class="field"><label for="lead-size">Effectif de l’entreprise</label><select id="lead-size" name="effectif"><option value="">Sélectionnez une tranche</option><option>Je travaille seul</option><option>2 à 9 personnes</option><option>10 à 49 personnes</option><option>50 personnes ou plus</option></select></div>`
@@ -166,7 +166,7 @@
       <div class="field"><label for="lead-sector">Votre secteur d’activité</label><select id="lead-sector" name="secteur"><option value="">Sélectionnez un secteur</option><option>Artisanat / commerce</option><option>Services / professions libérales</option><option>Association / sport</option><option>Autre</option></select></div>`
     },
     'comparatifs.html': {
-      title: 'Comparez les offres d’assurance', intro: 'Précisez votre activité pour orienter la comparaison.', category: 'Comparatifs multi-catégories',
+      title: 'Préparez votre demande de mise en relation', intro: 'Précisez votre activité et le besoin à faire étudier par un assureur.', category: 'Mise en relation multi-catégories',
       fields: `<div class="field"><label for="lead-category">Votre besoin principal <span aria-hidden="true">*</span></label><select id="lead-category" name="besoin" required><option value="">Sélectionnez un besoin</option><option>Protection de l’activité</option><option>Assurance du dirigeant</option><option>Assurance des salariés</option><option>Assurance-crédit</option><option>Assurances en Outre-mer</option></select></div>
       <div class="field"><label for="lead-sector">Votre secteur d’activité <span aria-hidden="true">*</span></label><select id="lead-sector" name="secteur" required><option value="">Sélectionnez un secteur</option><option>Artisanat / bâtiment</option><option>Commerce / services</option><option>Profession libérale</option><option>Association / sport</option><option>Industrie / transport</option><option>Autre activité</option></select></div>
       <div class="field"><label for="lead-size">Effectif de l’entreprise</label><select id="lead-size" name="effectif"><option value="">Sélectionnez une tranche</option><option>Je travaille seul</option><option>2 à 9 personnes</option><option>10 à 49 personnes</option><option>50 personnes ou plus</option></select></div>`
@@ -182,7 +182,7 @@
   const escapeFieldText = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
   const topicSelect = (id, name, label, options) => `<div class="field"><label for="${id}">${escapeFieldText(label)} <span aria-hidden="true">*</span></label><select id="${id}" name="${name}" required><option value="">Choisissez une réponse</option>${options.map(option => `<option value="${escapeFieldText(option)}">${escapeFieldText(option)}</option>`).join('')}</select></div>`;
   const pageConfig = topicFormData
-    ? { title: topicFormData.title, intro: 'Précisez ce besoin pour orienter votre comparaison.', category: topicFormData.category }
+    ? { title: topicFormData.title, intro: 'Précisez ce besoin pour préparer votre demande de mise en relation.', category: topicFormData.category }
     : (configs[pageName] || configs['index.html']);
   const configuredFields = topicFormData
     ? [
@@ -200,14 +200,14 @@
   formAnchor.id = 'demande';
   formAnchor.setAttribute('aria-labelledby', 'lead-form-label');
   formAnchor.innerHTML = `<div class="container compare-form-layout">
-    <div class="compare-form-copy"><span class="section-eyebrow">VOTRE COMPARAISON</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
-      <ul class="compare-benefits"><li>Choisissez votre besoin</li><li>Précisez les solutions à étudier</li><li>Les garanties et conditions dépendent de chaque contrat</li></ul>
+    <div class="compare-form-copy"><span class="section-eyebrow">MISE EN RELATION EN ASSURANCE</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
+      <ul class="compare-benefits"><li>Choisissez votre besoin</li><li>Précisez les solutions à étudier</li><li>Chaque assureur reste libre des suites données</li></ul>
     </div>
     <form class="compare-form" novalidate>
       <h2 class="form-card-title" id="lead-form-label">${pageConfig.title}</h2>
       <div class="progress-header"><span class="step-label">Étape 1 sur 3 · Choix des besoins</span><span class="progress-value">33 %</span></div>
       <div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><span style="width:33.33%"></span></div>
-      <div class="form-step is-active" data-step="1"><h3>1. Choix des besoins</h3><p class="form-step-hint">Sélectionnez le besoin principal à comparer.</p>${needsFields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
+      <div class="form-step is-active" data-step="1"><h3>1. Choix des besoins</h3><p class="form-step-hint">Sélectionnez le besoin principal à faire étudier.</p>${needsFields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
       <div class="form-step" data-step="2" hidden><h3>2. Choix des solutions</h3><p class="form-step-hint">Indiquez les solutions ou précisions qui correspondent à votre situation.</p>${solutionsFields}<div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
       <div class="form-step" data-step="3" hidden><h3>3. Vos coordonnées</h3><p class="form-step-hint">Tous les champs sont obligatoires.</p>
         <div class="field"><label for="lead-name">Nom et prénom <span aria-hidden="true">*</span></label><input id="lead-name" name="nom" autocomplete="name" required maxlength="100" placeholder="Votre nom"></div>
@@ -215,11 +215,11 @@
         <div class="field"><label for="lead-email">E-mail professionnel <span aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@entreprise.fr"></div>
         <div class="field"><label for="lead-phone">Téléphone <span aria-hidden="true">*</span></label><input id="lead-phone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9(). -]{8,20}" required maxlength="20" placeholder="Votre numéro"></div>
         <div class="privacy-field"><input id="lead-consent" name="consentement" type="checkbox" required><label for="lead-consent">J’accepte l’utilisation de ces informations pour répondre à ma demande et leur transmission aux destinataires indiqués dans la <a id="lead-privacy" target="_blank" rel="noopener">notice de confidentialité</a>. <span aria-hidden="true">*</span></label></div>
-        <p class="form-unavailable" id="form-unavailable-note" role="status">Le service de devis n’est pas activé. Les champs seront ouverts après sa configuration.</p>
+        <p class="form-unavailable" id="form-unavailable-note" role="status">Le service de mise en relation n’est pas activé. Les champs seront ouverts après sa configuration.</p>
         <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Préparer ma demande <span aria-hidden="true">→</span></button></div>
       </div>
       <p class="form-feedback" role="status" aria-live="polite"></p>
-      <p class="form-legal">ComparateurPro vous aide à comparer des offres proposées par des assureurs. Il ne porte pas le risque et ne délivre pas les contrats.</p>
+      <p class="form-legal">ComparateurPro facilite la mise en relation. Les assureurs décident seuls des offres, tarifs et suites données, et restent responsables des contrats.</p>
     </form>
   </div>`;
 
@@ -286,20 +286,20 @@
     form.addEventListener('input', () => {
       if (formStarted) return;
       formStarted = true;
-      pushTrackingEvent('comparison_form_start', { form_category: pageConfig.category });
+      pushTrackingEvent('referral_form_start', { referral_category: pageConfig.category });
     }, { once: true });
-    form.addEventListener('submit', () => pushTrackingEvent('comparison_form_submit_attempt', { form_category: pageConfig.category }));
+    form.addEventListener('submit', () => pushTrackingEvent('referral_form_submit_attempt', { referral_category: pageConfig.category }));
     if ('IntersectionObserver' in window) {
       const formObserver = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting) && !formViewed) {
           formViewed = true;
-          pushTrackingEvent('comparison_form_view', { form_category: pageConfig.category });
+          pushTrackingEvent('referral_form_view', { referral_category: pageConfig.category });
         }
       }, { threshold: 0.25 });
       formObserver.observe(formAnchor);
     } else {
       formViewed = true;
-      pushTrackingEvent('comparison_form_view', { form_category: pageConfig.category });
+      pushTrackingEvent('referral_form_view', { referral_category: pageConfig.category });
     }
     const setStep = number => {
       form.querySelectorAll('.form-step').forEach(step => {
@@ -340,7 +340,7 @@
       if (!validateStep(3) || form.dataset.submitting === 'true') return;
       const config = leadConfig;
       if (!integrationReady) {
-        feedback.textContent = 'Le service de demande de devis n’est pas encore disponible.';
+        feedback.textContent = 'Le service de mise en relation n’est pas encore disponible.';
         feedback.classList.add('is-error');
         return;
       }
@@ -368,7 +368,7 @@
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
         if (result.success !== true) throw new Error('Réponse métier non confirmée');
-        feedback.textContent = 'Votre demande a bien été transmise. La suite sera assurée par le service destinataire, selon les modalités indiquées.';
+        feedback.textContent = 'Votre demande a bien été transmise au service destinataire. Chaque assureur reste libre de l’étudier et de vous répondre.';
         feedback.classList.add('is-success');
         form.querySelectorAll('.form-step').forEach(step => { step.hidden = true; });
         form.querySelector('.progress-header').hidden = true;
@@ -394,14 +394,14 @@
     if (!anchor) return;
     let destination;
     try { destination = new URL(anchor.href, window.location.href); } catch (_) { return; }
-    if (destination.hash === '#demande') pushTrackingEvent('comparison_cta_click', { cta_location: anchor.className || 'link' });
+    if (destination.hash === '#demande') pushTrackingEvent('referral_cta_click', { cta_location: anchor.className || 'link' });
   });
 
   const makeConversionCta = (position) => {
     const section = document.createElement('section');
     section.className = `conversion-cta conversion-cta-${position}`;
-    section.setAttribute('aria-label', 'Accès au formulaire de comparaison');
-    section.innerHTML = `<div class="container conversion-cta-inner"><div><span class="section-eyebrow">COMPARATEUR INDÉPENDANT</span><h2>Comparez les offres selon votre besoin</h2><p>Une demande gratuite, sans engagement. Les contrats restent proposés par les assureurs.</p></div><a class="conversion-cta-button" href="#demande">Accéder au formulaire <span aria-hidden="true">→</span></a></div>`;
+    section.setAttribute('aria-label', 'Préparation d’une demande de mise en relation avec un assureur');
+    section.innerHTML = `<div class="container conversion-cta-inner"><div><span class="section-eyebrow">MISE EN RELATION EN ASSURANCE</span><h2>Présentez votre besoin aux assureurs</h2><p>Le service de transmission n’est pas encore activé. Lorsqu’il le sera, un ou plusieurs assureurs pourront étudier votre demande selon les partenaires disponibles ; chacun décidera librement des suites à donner.</p></div><a class="conversion-cta-button" href="#demande">Préparer ma demande <span aria-hidden="true">→</span></a></div>`;
     return section;
   };
   const midpoint = document.querySelector('.page-solutions') || document.querySelector('.compare-guide') || document.querySelector('.topic-detail') || document.querySelector('#services')?.closest('.carousel.container');
@@ -414,8 +414,8 @@
   const stickyCta = document.createElement('a');
   stickyCta.className = 'sticky-compare-cta';
   stickyCta.href = '#demande';
-  stickyCta.innerHTML = 'Comparer gratuitement <span aria-hidden="true">↑</span>';
-  stickyCta.setAttribute('aria-label', 'Revenir au formulaire de comparaison');
+  stickyCta.innerHTML = 'Préparer ma demande <span aria-hidden="true">↑</span>';
+  stickyCta.setAttribute('aria-label', 'Revenir au formulaire de mise en relation');
   document.body.append(stickyCta);
   if ('IntersectionObserver' in window) {
     const stickyObserver = new IntersectionObserver(entries => {
