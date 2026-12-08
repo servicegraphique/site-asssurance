@@ -281,7 +281,6 @@
         <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Envoyer ma demande <span aria-hidden="true">→</span></button></div>
       </div>
       <p class="form-feedback" role="status" aria-live="polite"></p>
-      <p class="form-legal">ComparateurPro facilite la mise en relation. Les assureurs décident seuls des offres, tarifs et suites données, et restent responsables des contrats.</p>
     </form>
   </div>`;
 
@@ -646,7 +645,6 @@
         form.querySelectorAll('.form-step').forEach(step => { step.hidden = true; });
         form.querySelector('.progress-header').hidden = true;
         form.querySelector('.progress-track').hidden = true;
-        form.querySelector('.form-legal').hidden = true;
         pushTrackingEvent('formulaire_lead', { form_id: crmFormId, form_name: `ComparateurPro ${pageConfig.category}`, lead_type: 'standard', telephone_verifie: data.telephone_verifie === 'oui', categorie: pageConfig.category, submission_duration_ms: Math.round(performance.now() - submissionStartedAt) });
       } catch (_) {
         feedback.textContent = 'Nous n’avons pas pu confirmer la transmission. Vérifiez votre connexion puis réessayez ou contactez le site.';
