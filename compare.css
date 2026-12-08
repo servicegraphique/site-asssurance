@@ -48,7 +48,7 @@ body{color:#18283a}
 .page-compare-note{display:block;max-width:610px;color:#fff;font-size:13px;line-height:1.65;margin-top:16px;font-weight:650;text-shadow:0 1px 5px #061d30}
 .page-note{color:#485a6e}
 .page-explore{padding-bottom:60px}
-/* One three-step form sits at the upper-right of each hero. */
+/* The two-step form stays within the hero and reuses one card across pages. */
 .compare-form-section{background:#f3f7fa;padding:clamp(38px,6vw,64px) 0;scroll-margin-top:110px}
 .compare-form-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:clamp(28px,5vw,72px)}
 .compare-form-copy{padding:14px 0}
@@ -98,10 +98,8 @@ body{color:#18283a}
 .form-feedback{display:none;margin:12px 0 0;padding:10px 12px;border-radius:5px;font-size:12px;line-height:1.5;font-weight:650}
 .form-feedback:not(:empty){display:block}
 .compare-form .form-feedback{margin:12px 0 0;font-size:12px;line-height:1.5}
-.compare-form .form-legal{margin:12px 0 0;padding-top:10px;border-top:1px solid #e7edf1;color:#536579;font-size:10px;line-height:1.5}
 .form-feedback.is-error{background:#fff0ed;border:1px solid #efb4aa;color:#74261c}
 .form-feedback.is-success{background:#eaf7ee;border:1px solid #a8d5b6;color:#14552c}
-.form-legal{margin:12px 0 0;padding-top:10px;border-top:1px solid #e7edf1;color:#536579;font-size:10px;line-height:1.5}
 /* Repeated CTA bands use the same hero form, never duplicate or collect extra fields. */
 .conversion-cta{padding:34px 0;background:#eff5f9;border-top:1px solid #e0e8ef;border-bottom:1px solid #e0e8ef}
 .conversion-cta-inner{display:flex;align-items:center;justify-content:space-between;gap:28px}
@@ -211,3 +209,24 @@ body{color:#18283a}
 .topic-disclaimer{padding-top:20px;padding-bottom:14px;color:#465a6c;font-size:12px;line-height:1.7}
 @media(max-width:850px){.topic-detail{grid-template-columns:1fr;gap:22px;padding-top:44px;padding-bottom:44px}.topic-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.topic-related-grid{grid-template-columns:1fr}.topic-checklist{padding:18px}.topic-related{padding:38px 0}}
+
+/* Keep the tall SMS step inside the hero instead of overlapping the content below. */
+.page-hero-conversion{height:auto;min-height:760px;min-height:max(760px,calc(100vh - 80px));min-height:max(760px,calc(100svh - 80px))}
+.page-hero-content.page-hero-with-form{align-items:start;padding-top:30px;padding-bottom:30px}
+.page-hero-copy{align-self:center}
+.c-stage--with-navigation.home-hero-conversion{height:auto!important;min-height:760px;min-height:max(760px,calc(100vh - 80px));min-height:max(760px,calc(100svh - 80px));max-height:none!important;overflow:visible}
+.home-hero-conversion .c-stage__content{height:auto!important;min-height:0;max-height:none!important;padding-top:30px;padding-bottom:30px}
+.home-hero-conversion .c-stage__content__grid{height:auto!important;min-height:700px;align-content:center;align-items:start}
+.home-hero-conversion #demande,.page-hero-content.page-hero-with-form>#demande{align-self:start;min-width:0}
+.compare-form{padding:18px 20px 16px}
+.progress-track{margin-bottom:12px}
+.field{margin-bottom:8px}
+.sms-verification .sms-help{max-width:none;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .page-hero-conversion{height:auto;min-height:0}
+ .page-hero-content.page-hero-with-form{align-items:stretch;padding-top:20px;padding-bottom:20px}
+ .c-stage--with-navigation.home-hero-conversion{height:auto!important;min-height:0;max-height:none!important}
+ .home-hero-conversion .c-stage__content{height:auto!important;min-height:0;padding-top:18px;padding-bottom:18px}
+ .home-hero-conversion .c-stage__content__grid{height:auto!important;min-height:0;align-content:start;padding-top:0;padding-bottom:0}
+ .compare-form{padding:17px 15px 14px}
+}
