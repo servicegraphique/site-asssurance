@@ -4,20 +4,20 @@ Le formulaire réutilise les mécanismes de la LP de référence, adaptés au pa
 
 ## État de production
 
-Aucun endpoint CRM ou Google Sheets, identifiant de formulaire CRM, responsable de traitement, destinataire, durée de conservation ou notice validés pour ComparateurPro n'ont été fournis. Les valeurs TNS de la LP source ne sont pas reprises : son identifiant de formulaire est contradictoire entre son rapport et son code, et son routage ne convient pas nécessairement aux catégories de ce site. Les envois ne sont donc pas activés par défaut. Le module SMS reprend le contrat de la référence, mais aucun endpoint SMS n'est activé par défaut. Les tests CORS, les quotas, la couverture territoriale et la réception réelle restent à confirmer avant activation.
+Le CRM est traité comme un connecteur standard commun aux LP : l'endpoint HelloLead de la référence est utilisé par défaut, et les réponses de chaque formulaire sont envoyées avec leur catégorie et leurs champs de qualification. Les formulaires utilisent la base d'identifiant propre à ce site `a90175559945824` et les suffixes `a` à `f`; la section de formulaire sélectionne le suffixe automatiquement : `a` général, `b` activité, `c` dirigeant, `d` salariés, `e` crédit, `f` Outre-mer. Enregistrer ces six IDs dans le CRM avant les tests de production. Les pages détaillées héritent du formulaire parent indiqué dans leur fil d’Ariane. Les IDs calculés sont remplaçables via `crmFormIdBase`, `crmFormId` ou `crmFormIds`. Confirmer que la base et le routage sont bien enregistrés côté CRM : la référence TNS contient des identifiants contradictoires, mais le code du site suit le format commun indiqué. Les valeurs Sheets, responsable de traitement, destinataires, durée de conservation et notice restent à configurer. Les formulaires gardent les coordonnées désactivées jusqu'à ce que la configuration de traitement soit complète. Le module SMS reprend le contrat de la référence, mais aucun endpoint SMS n'est activé par défaut. Les tests CORS, les quotas, la couverture territoriale et la réception réelle restent à confirmer avant activation.
 
 Ne pas déclarer les intégrations opérationnelles sur la seule base d'un test navigateur. Vérifier avec les responsables du CRM, de la feuille et du traitement des données, puis faire des essais réels sur le domaine de production.
 
 ## Configuration nécessaire
 
-Définir `window.COMPARATEURPRO_CONFIG` dans chaque page, avant `script.js`, avec des valeurs approuvées. Aucun secret ou jeton privilégié ne doit être placé dans le navigateur.
+Définir `window.COMPARATEURPRO_CONFIG` dans chaque page, avant `script.js`, avec des valeurs approuvées. `crmEndpoint` est facultatif car l'endpoint CRM commun de référence est le défaut. Les IDs par défaut sont dérivés de `crmFormIdBase` (base fournie, suffixe section a à f); `crmFormId` permet un ID commun, et `crmFormIds` une surcharge par catégorie. Aucun secret ou jeton privilégié ne doit être placé dans le navigateur.
 
 ```html
 <script>
   window.COMPARATEURPRO_CONFIG = {
-    crmEndpoint: 'https://votre-api.example/leads',
-    crmMode: 'cors',
-    crmFormId: 'IDENTIFIANT_CRM_CONFIRME',
+    crmMode: 'nocors',
+    crmFormIdBase: 'a90175559945824',
+    crmFormIds: { 'Assurance-crédit': 'a90175559945824e' },
     sheetsEndpoint: 'https://script.google.com/macros/s/DEPLOIEMENT_CONFIRME/exec',
     smsEndpoint: 'https://votre-service-sms.example/verification',
     requireSmsVerification: true,
@@ -30,9 +30,9 @@ Définir `window.COMPARATEURPRO_CONFIG` dans chaque page, avant `script.js`, ave
 </script>
 ```
 
-Au moins un transport doit confirmer la réception avant d'afficher le succès. Pour un CRM seul, le mode `cors` est requis et la réponse doit être HTTP 2xx avec JSON `{ "success": true }` ou `{ "status": "ok" }`. En mode non-CORS (`sendBeacon` ou `no-cors`), le navigateur ne peut pas confirmer la réception et ce transport ne suffit pas seul. Google Sheets attend une réponse JSON HTTP 2xx `{ "status": "ok" }`. Les deux destinations sont lancées simultanément; le succès de l'une permet de poursuivre sans attendre l'autre. Les envois utilisent le même identifiant de demande pour permettre la déduplication côté serveur.
+Au moins un transport doit confirmer la réception avant d'afficher le succès. Pour un CRM seul, le mode `cors` est requis et la réponse doit être HTTP 2xx avec JSON `{ "success": true }` ou `{ "status": "ok" }`. Le mode CRM standard par défaut est non-CORS, comme dans la LP de référence (`sendBeacon` ou `no-cors`) : le navigateur ne peut pas confirmer la réception et ce transport ne suffit pas seul. Utiliser Google Sheets comme confirmation secondaire, ou passer en `cors` uniquement si le CRM prend effectivement en charge CORS. Google Sheets attend une réponse JSON HTTP 2xx `{ "status": "ok" }`. Les deux destinations sont lancées simultanément; le succès de l'une permet de poursuivre sans attendre l'autre. Les envois utilisent le même identifiant de demande pour permettre la déduplication côté serveur.
 
-Le payload CRM suit l'enveloppe `{ payload: { formId, id, data } }`. Le payload Sheets est plat, compatible avec les noms de champs du formulaire et inclut la catégorie, le besoin, la source, l'URL de page et l'identifiant de demande. Adapter ou vérifier le mapping de la feuille avant production. L'endpoint doit faire la validation, la limitation de débit, l'anti-abus, le routage, la déduplication, l'audit du consentement et les suppressions côté serveur.
+Le payload CRM suit l'enveloppe standard `{ payload: { formId, id, data } }`. L'ID se résout d'abord via `crmFormIds[catégorie]`, puis `crmFormId`; les champs reçus incluent le besoin, les réponses/qualifications propres à la page, l'entreprise, le contact, la source et `categorie_page`. Le payload Sheets est plat, compatible avec les noms de champs du formulaire et inclut la catégorie, le besoin, la source, l'URL de page et l'identifiant de demande. Adapter ou vérifier le mapping de la feuille avant production. L'endpoint doit faire la validation, la limitation de débit, l'anti-abus, le routage, la déduplication, l'audit du consentement et les suppressions côté serveur.
 
 ## Vérification SMS
 

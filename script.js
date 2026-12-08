@@ -165,7 +165,7 @@
     link.setAttribute('href', match ? match[1] : '#demande');
   });
 
-  // Configure category-specific, two-step lead forms. No endpoint or CRM is presumed to exist.
+  // Configure one shared CRM connector and adapt its payload/ID to each LP form.
   const pageName = window.location.pathname.split('/').pop() || 'index.html';
   const configs = {
     'index.html': {
@@ -293,6 +293,25 @@
     }
   });
   const leadConfig = window.COMPARATEURPRO_CONFIG || {};
+  const standardCrmEndpoint = 'https://mc.hellolead.pro/mon_compte/api/webflow/get_information.php';
+  const crmEndpoint = leadConfig.crmEndpoint || standardCrmEndpoint;
+  const crmMode = leadConfig.crmMode || 'nocors';
+  const crmSuffixByForm = {
+    'protection-activite.html': 'b',
+    'assurance-dirigeant.html': 'c',
+    'assurance-salaries.html': 'd',
+    'assurance-credit.html': 'e',
+    'outre-mer.html': 'f'
+  };
+  const breadcrumbLinks = [...document.querySelectorAll('.page-breadcrumb a[href]')];
+  const breadcrumbCrmSuffix = breadcrumbLinks
+    .map(link => new URL(link.href, window.location.href).pathname.split('/').pop())
+    .map(parentPage => crmSuffixByForm[parentPage])
+    .find(Boolean);
+  const crmSuffix = crmSuffixByForm[pageName] || breadcrumbCrmSuffix || 'a';
+  const crmFormIdBase = leadConfig.crmFormIdBase || 'a90175559945824';
+  const defaultCrmFormId = `${crmFormIdBase}${crmSuffix}`;
+  const crmFormId = (leadConfig.crmFormIds && leadConfig.crmFormIds[pageConfig.category]) || leadConfig.crmFormId || defaultCrmFormId;
   const privacyLink = formAnchor.querySelector('#lead-privacy');
   if (privacyLink) {
     if (leadConfig.privacyUrl) {
@@ -305,7 +324,8 @@
   }
   const smsRequiredByConfig = leadConfig.requireSmsVerification !== false;
   const smsConfigured = !smsRequiredByConfig || Boolean(leadConfig.smsEndpoint || window.SMS_VERIFICATION_CONFIG?.apiUrl);
-  const integrationReady = Boolean((leadConfig.sheetsEndpoint || leadConfig.crmEndpoint && leadConfig.crmFormId && leadConfig.crmMode === 'cors') && smsConfigured && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
+  const crmCanConfirm = Boolean(crmEndpoint && crmFormId && crmMode === 'cors');
+  const integrationReady = Boolean((leadConfig.sheetsEndpoint || crmCanConfirm) && smsConfigured && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
   const contactStep = form.querySelector('[data-step="2"]');
   const unavailableNote = form.querySelector('#form-unavailable-note');
   if (!integrationReady) {
@@ -453,9 +473,9 @@
         date_demande: new Date().toISOString(),
         consentement: 'oui'
       };
-      const crmPayload = { payload: { formId: config.crmFormId, id: leadId, data } };
+      const crmPayload = { payload: { formId: crmFormId, id: leadId, data } };
       const sheetPayload = {
-        form_id: config.crmFormId || 'comparateurpro-referral',
+        form_id: crmFormId || 'comparateurpro-referral',
         id_lead: leadId,
         categorie_page: pageConfig.category,
         civilite: '',
@@ -517,7 +537,7 @@
           }).finally(() => { if (timer) window.clearTimeout(timer); });
       };
       const deliveries = [];
-      if (config.crmEndpoint && config.crmFormId) deliveries.push(confirmedDelivery(config.crmEndpoint, crmPayload, config.crmMode || 'nocors'));
+      if (crmFormId) deliveries.push(confirmedDelivery(crmEndpoint, crmPayload, crmMode));
       if (config.sheetsEndpoint) deliveries.push(deliverSheet());
       try {
         if (!deliveries.length) throw new Error('Aucune destination active');
