@@ -667,6 +667,22 @@
     if (destination.hash === '#demande') pushTrackingEvent('referral_cta_click', { cta_location: anchor.className || 'link' });
   });
 
+  if (homeHeroGrid && 'IntersectionObserver' in window) {
+    const homeRevealTargets = [...document.querySelectorAll('.needs, .c-teaser, .carousel, .c-tabs, .c-accordion')];
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    homeRevealTargets.forEach((target, index) => {
+      target.classList.add('cp-home-reveal');
+      target.style.setProperty('--cp-reveal-delay', `${Math.min(index % 4, 3) * 90}ms`);
+      revealObserver.observe(target);
+    });
+  }
+
   const makeConversionCta = (position) => {
     const section = document.createElement('section');
     section.className = `conversion-cta conversion-cta-${position}`;
