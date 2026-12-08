@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  window.dataLayer = window.dataLayer || [];
   const nav = document.querySelector('#navigation');
   const mobileToggle = document.querySelector('.menu-toggle');
   const menuButtons = document.querySelectorAll('.activity-toggle, .section-toggle');
@@ -88,27 +89,65 @@
     });
   });
 
-  // Carry only the explicitly requested attribution identifiers through internal navigation and lead payloads.
-  const trackingKeys = ['ltm_source', 'ltm_category', 'ltm_typ', 'gclid', 'msclkid'];
+  // Carry campaign attribution through internal links and the current browsing session.
+  const trackingKeys = ['source', 'categorie', 'user', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'utm_category', 'utm_user', 'ltm_source', 'ltm_category', 'ltm_typ', 'ltm_user', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid'];
+  const marketingTrackingKeys = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid'];
+  const analyticsTrackingKeys = trackingKeys.filter(key => !marketingTrackingKeys.includes(key));
   const currentPath = window.location.pathname;
   document.querySelectorAll('#navigation a[href]').forEach(link => {
     const destination = new URL(link.href, window.location.href);
     if (destination.pathname === currentPath) link.setAttribute('aria-current', 'page');
   });
-  const currentParams = new URLSearchParams(window.location.search);
-  const tracking = Object.fromEntries(trackingKeys.filter(key => currentParams.has(key)).map(key => [key, currentParams.get(key)]));
-  document.querySelectorAll('a[href]').forEach(link => {
-    const raw = link.getAttribute('href');
-    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return;
-    try {
-      const destination = new URL(raw, window.location.href);
-      if (destination.origin !== window.location.origin) return;
-      trackingKeys.forEach(key => {
-        if (!destination.searchParams.has(key) && tracking[key]) destination.searchParams.set(key, tracking[key]);
-      });
-      link.href = destination.pathname + destination.search + destination.hash;
-    } catch (_) { /* Keep malformed/external links untouched; validation reports local link problems separately. */ }
-  });
+  const readUrlTracking = address => {
+    const url = new URL(address, window.location.href);
+    const params = new URLSearchParams(url.search);
+    const hashParams = new URLSearchParams(url.hash.replace(/^#\/?/, ''));
+    const values = {};
+    trackingKeys.forEach(key => {
+      const value = params.get(key) || hashParams.get(key);
+      if (value) values[key] = value.slice(0, 500);
+    });
+    return values;
+  };
+  const trackingStorageKey = 'comparateurpro_attribution_v1';
+  let tracking = {};
+  try { tracking = JSON.parse(sessionStorage.getItem(trackingStorageKey) || '{}') || {}; } catch (_) { tracking = {}; }
+  tracking = { ...tracking, ...readUrlTracking(window.location.href) };
+  const decorateInternalLinks = () => {
+    document.querySelectorAll('a[href]').forEach(link => {
+      const raw = link.getAttribute('href');
+      if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return;
+      try {
+        const destination = new URL(raw, window.location.href);
+        if (destination.origin !== window.location.origin) return;
+        const linkTracking = { ...tracking, ...readUrlTracking(destination.href) };
+        trackingKeys.forEach(key => {
+          const consented = marketingTrackingKeys.includes(key)
+            ? window.COMPARATEURPRO_MARKETING_CONSENT === true
+            : window.COMPARATEURPRO_ANALYTICS_CONSENT === true;
+          if (consented && !destination.searchParams.has(key) && linkTracking[key]) destination.searchParams.set(key, linkTracking[key]);
+          if (!consented) destination.searchParams.delete(key);
+        });
+        link.href = destination.pathname + destination.search + destination.hash;
+      } catch (_) { /* Keep malformed/external links untouched; validation reports local link problems separately. */ }
+    });
+  };
+  const refreshTrackingConsent = () => {
+    const stored = {};
+    trackingKeys.forEach(key => {
+      const consented = marketingTrackingKeys.includes(key)
+        ? window.COMPARATEURPRO_MARKETING_CONSENT === true
+        : window.COMPARATEURPRO_ANALYTICS_CONSENT === true;
+      if (consented && tracking[key]) stored[key] = tracking[key];
+    });
+    try { sessionStorage.setItem(trackingStorageKey, JSON.stringify(stored)); } catch (_) { /* Session storage may be disabled. */ }
+    decorateInternalLinks();
+  };
+  window.comparateurProUpdateMarketingConsent = allowed => {
+    window.COMPARATEURPRO_MARKETING_CONSENT = allowed === true;
+    refreshTrackingConsent();
+  };
+  refreshTrackingConsent();
 
   // The archived homepage contains content links with no destination. Give them a meaningful internal route.
   const linkRoutes = [
@@ -205,18 +244,17 @@
     </div>
     <form class="compare-form" novalidate>
       <h2 class="form-card-title" id="lead-form-label">${pageConfig.title}</h2>
-      <div class="progress-header"><span class="step-label">Étape 1 sur 3 · Choix des besoins</span><span class="progress-value">33 %</span></div>
-      <div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><span style="width:33.33%"></span></div>
-      <div class="form-step is-active" data-step="1"><h3>1. Choix des besoins</h3><p class="form-step-hint">Sélectionnez le besoin principal à faire étudier.</p>${needsFields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
-      <div class="form-step" data-step="2" hidden><h3>2. Choix des solutions</h3><p class="form-step-hint">Indiquez les solutions ou précisions qui correspondent à votre situation.</p>${solutionsFields}<div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
-      <div class="form-step" data-step="3" hidden><h3>3. Vos coordonnées</h3><p class="form-step-hint">Tous les champs sont obligatoires.</p>
-        <div class="field"><label for="lead-name">Nom et prénom <span aria-hidden="true">*</span></label><input id="lead-name" name="nom" autocomplete="name" required maxlength="100" placeholder="Votre nom"></div>
+      <div class="progress-header"><span class="step-label">Étape 1 sur 2 · Votre besoin</span><span class="progress-value">50 %</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Progression du formulaire" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><span style="width:50%"></span></div>
+      <div class="form-step is-active" data-step="1"><h3>1. Votre besoin</h3><p class="form-step-hint">Quelques précisions aideront à orienter votre demande.</p>${needsFields}${solutionsFields}<div class="form-actions"><span></span><button type="button" class="form-next">Continuer <span aria-hidden="true">→</span></button></div></div>
+      <div class="form-step" data-step="2" hidden><h3>2. Vos coordonnées</h3><p class="form-step-hint">Laissez vos coordonnées pour transmettre votre demande.</p>
+        <div class="field"><label for="lead-name">Nom complet <span aria-hidden="true">*</span></label><input id="lead-name" name="nom" autocomplete="name" required maxlength="100" placeholder="Votre nom et prénom"></div>
         <div class="field"><label for="lead-company">Entreprise <span aria-hidden="true">*</span></label><input id="lead-company" name="entreprise" autocomplete="organization" required maxlength="120" placeholder="Nom de votre entreprise"></div>
         <div class="field"><label for="lead-email">E-mail professionnel <span aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="vous@entreprise.fr"></div>
         <div class="field"><label for="lead-phone">Téléphone <span aria-hidden="true">*</span></label><input id="lead-phone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9(). -]{8,20}" required maxlength="20" placeholder="Votre numéro"></div>
         <div class="privacy-field"><input id="lead-consent" name="consentement" type="checkbox" required><label for="lead-consent">J’accepte l’utilisation de ces informations pour répondre à ma demande et leur transmission aux destinataires indiqués dans la <a id="lead-privacy" target="_blank" rel="noopener">notice de confidentialité</a>. <span aria-hidden="true">*</span></label></div>
-        <p class="form-unavailable" id="form-unavailable-note" role="status">Le service de mise en relation n’est pas activé. Les champs seront ouverts après sa configuration.</p>
-        <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Préparer ma demande <span aria-hidden="true">→</span></button></div>
+        <p class="form-unavailable" id="form-unavailable-note" role="status">Le service de mise en relation n’est pas encore configuré. Vos coordonnées ne sont pas collectées.</p>
+        <div class="form-actions"><button type="button" class="form-back">← Retour</button><button type="submit" class="form-submit">Envoyer ma demande <span aria-hidden="true">→</span></button></div>
       </div>
       <p class="form-feedback" role="status" aria-live="polite"></p>
       <p class="form-legal">ComparateurPro facilite la mise en relation. Les assureurs décident seuls des offres, tarifs et suites données, et restent responsables des contrats.</p>
@@ -244,7 +282,7 @@
   }
 
   const form = formAnchor.querySelector('form');
-  form.querySelectorAll('[data-step="1"] input, [data-step="1"] select, [data-step="2"] input, [data-step="2"] select, [data-step="3"] input, [data-step="3"] select').forEach(field => {
+  form.querySelectorAll('.form-step input, .form-step select').forEach(field => {
     field.required = true;
     const label = field.id ? form.querySelector(`label[for="${field.id}"]`) : null;
     if (label && !label.querySelector('[aria-hidden="true"]')) {
@@ -265,8 +303,10 @@
       } catch (_) { privacyLink.removeAttribute('href'); privacyLink.textContent = 'notice de confidentialité non publiée'; }
     } else { privacyLink.removeAttribute('href'); privacyLink.textContent = 'notice de confidentialité non publiée'; }
   }
-  const integrationReady = Boolean(leadConfig.endpoint && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
-  const contactStep = form.querySelector('[data-step="3"]');
+  const smsRequiredByConfig = leadConfig.requireSmsVerification !== false;
+  const smsConfigured = !smsRequiredByConfig || Boolean(leadConfig.smsEndpoint || window.SMS_VERIFICATION_CONFIG?.apiUrl);
+  const integrationReady = Boolean((leadConfig.sheetsEndpoint || leadConfig.crmEndpoint && leadConfig.crmFormId && leadConfig.crmMode === 'cors') && smsConfigured && leadConfig.controllerName && leadConfig.recipientsDescription && leadConfig.retentionPeriod && privacyLink?.hasAttribute('href'));
+  const contactStep = form.querySelector('[data-step="2"]');
   const unavailableNote = form.querySelector('#form-unavailable-note');
   if (!integrationReady) {
     contactStep.querySelectorAll('input, select, textarea').forEach(field => { field.disabled = true; });
@@ -276,13 +316,30 @@
     const contactHint = contactStep.querySelector('.form-step-hint');
     if (contactHint) contactHint.textContent = 'Vos coordonnées seront transmises au service indiqué dans la notice après votre accord.';
   }
+  let gtmLoaded = false;
+  window.comparateurProUpdateAnalyticsConsent = allowed => {
+    window.COMPARATEURPRO_ANALYTICS_CONSENT = allowed === true;
+    refreshTrackingConsent();
+    if (!window.COMPARATEURPRO_ANALYTICS_CONSENT) return;
+    if (gtmLoaded || !/^GTM-[A-Z0-9]+$/.test(leadConfig.gtmId || '')) return;
+    gtmLoaded = true;
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(leadConfig.gtmId)}`;
+    document.head.appendChild(script);
+  };
+  if (window.COMPARATEURPRO_ANALYTICS_CONSENT === true) window.comparateurProUpdateAnalyticsConsent(true);
   const pushTrackingEvent = (eventName, extra = {}) => {
-    if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: eventName, page_path: window.location.pathname, ...extra });
+    if (window.COMPARATEURPRO_ANALYTICS_CONSENT === true) window.dataLayer.push({ event: eventName, page_path: window.location.pathname, ...extra });
   };
   let formStarted = false;
   let formViewed = false;
   if (form) {
     const feedback = form.querySelector('.form-feedback');
+    form.addEventListener('sms-verifie', event => {
+      if (event.detail && Number.isFinite(event.detail.elapsedMs)) pushTrackingEvent('sms_verification_success', { verification_duration_ms: event.detail.elapsedMs });
+    });
     form.addEventListener('input', () => {
       if (formStarted) return;
       formStarted = true;
@@ -301,19 +358,22 @@
       formViewed = true;
       pushTrackingEvent('referral_form_view', { referral_category: pageConfig.category });
     }
+    let activeStepNumber = 1;
     const setStep = number => {
+      activeStepNumber = number;
       form.querySelectorAll('.form-step').forEach(step => {
         const active = Number(step.dataset.step) === number;
         step.hidden = !active;
         step.classList.toggle('is-active', active);
       });
       const progress = form.querySelector('.progress-track');
-      const progressPercent = Math.round(number / 3 * 100);
+      const progressPercent = Math.round(number / 2 * 100);
       progress.setAttribute('aria-valuenow', String(number));
       progress.querySelector('span').style.width = `${progressPercent}%`;
-      form.querySelector('.step-label').textContent = `Étape ${number} sur 3 · ${['Choix des besoins', 'Choix des solutions', 'Vos coordonnées'][number - 1]}`;
+      form.querySelector('.step-label').textContent = `Étape ${number} sur 2 · ${['Votre besoin', 'Vos coordonnées'][number - 1]}`;
       form.querySelector('.progress-value').textContent = `${progressPercent} %`;
       feedback.textContent = '';
+      feedback.classList.remove('is-error', 'is-success');
       const focusTarget = form.querySelector(`[data-step="${number}"] select:not(:disabled), [data-step="${number}"] input:not(:disabled)`) || form.querySelector(`[data-step="${number}"] .form-back`);
       focusTarget?.focus();
     };
@@ -337,7 +397,12 @@
     }));
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!validateStep(3) || form.dataset.submitting === 'true') return;
+      if (form.dataset.submitting === 'true') return;
+      if (activeStepNumber !== 2) {
+        if (validateStep(activeStepNumber)) setStep(2);
+        return;
+      }
+      if (!validateStep(2)) return;
       const config = leadConfig;
       if (!integrationReady) {
         feedback.textContent = 'Le service de mise en relation n’est pas encore disponible.';
@@ -348,42 +413,130 @@
         form.querySelector('#lead-consent').reportValidity();
         return;
       }
+      const phone = form.querySelector('[name="telephone"]');
+      const verification = window.smsVerification;
+      const smsRequired = config.requireSmsVerification !== false;
+      if (smsRequired && (!verification || !verification.estVerifie(phone.value))) {
+        feedback.textContent = 'Vérifiez ce numéro par SMS avant l’envoi de votre demande.';
+        feedback.classList.add('is-error');
+        const smsWidget = form.querySelector('.sms-verification');
+        if (smsWidget && typeof smsWidget.scrollIntoView === 'function') smsWidget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.querySelector('.sms-verification .sms-send')?.focus();
+        return;
+      }
       form.dataset.submitting = 'true';
       const submit = form.querySelector('.form-submit');
       submit.disabled = true;
       submit.textContent = 'Envoi en cours…';
       feedback.classList.remove('is-error');
-      const payload = Object.fromEntries(new FormData(form).entries());
-      Object.assign(payload, tracking, {
+      const submissionStartedAt = performance.now();
+      const formValues = Object.fromEntries(new FormData(form).entries());
+      const fullName = String(formValues.nom || '').trim();
+      const leadId = form.dataset.leadId || (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      form.dataset.leadId = leadId;
+      const submittedTracking = Object.fromEntries(Object.entries(tracking).filter(([key]) => marketingTrackingKeys.includes(key)
+        ? window.COMPARATEURPRO_MARKETING_CONSENT === true
+        : window.COMPARATEURPRO_ANALYTICS_CONSENT === true));
+      const data = {
+        ...submittedTracking,
+        ...formValues,
+        nom: fullName,
+        prenom: '',
+        nom_complet: fullName,
+        societe: formValues.entreprise || '',
+        mail: String(formValues.email || '').trim().toLowerCase(),
+        telephone_verifie: smsRequired ? 'oui' : 'non',
+        categorie: pageConfig.category,
+        source: submittedTracking.ltm_source || submittedTracking.utm_source || submittedTracking.source || config.source || '',
         categorie_page: pageConfig.category,
-        page_url: window.location.href,
+        page_url: window.location.origin + window.location.pathname,
         date_demande: new Date().toISOString(),
-        consentement: form.querySelector('#lead-consent').checked,
-        configuration: { responsable: config.controllerName, destinataires: config.recipientsDescription, conservation: config.retentionPeriod, notice_confidentialite: config.privacyUrl }
-      });
+        consentement: 'oui'
+      };
+      const crmPayload = { payload: { formId: config.crmFormId, id: leadId, data } };
+      const sheetPayload = {
+        form_id: config.crmFormId || 'comparateurpro-referral',
+        id_lead: leadId,
+        categorie_page: pageConfig.category,
+        civilite: '',
+        nom: data.nom,
+        prenom: data.prenom,
+        nom_complet: fullName,
+        societe: data.societe,
+        mail: data.mail,
+        telephone: data.telephone,
+        telephone_verifie: data.telephone_verifie,
+        besoin: formValues.besoin || '',
+        solution: formValues.solution || '',
+        source: data.source,
+        page_url: data.page_url,
+        date_demande: data.date_demande,
+        consentement: 'oui',
+        ...Object.fromEntries(Object.entries(submittedTracking).filter(([, value]) => Boolean(value)))
+      };
+      const confirmedDelivery = (endpointValue, body, mode) => {
+        if (!endpointValue) return Promise.reject(new Error('Destination non configurée'));
+        let endpoint;
+        try { endpoint = new URL(endpointValue, window.location.href); }
+        catch (_) { return Promise.reject(new Error('URL de destination invalide')); }
+        if (endpoint.protocol !== 'https:' && endpoint.origin !== window.location.origin) return Promise.reject(new Error('Destination non sécurisée'));
+        const serialized = JSON.stringify(body);
+        if (mode !== 'cors') {
+          try {
+            if (navigator.sendBeacon && navigator.sendBeacon(endpoint.href, new Blob([serialized], { type: 'text/plain;charset=UTF-8' }))) {
+              return Promise.reject(new Error('Envoi CRM non confirmé par le serveur'));
+            }
+          } catch (_) { /* Fall through to keepalive fetch. */ }
+          return fetch(endpoint.href, { method: 'POST', mode: 'no-cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: serialized, keepalive: true })
+            .then(() => Promise.reject(new Error('Envoi non confirmé')));
+        }
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? window.setTimeout(() => controller.abort(), 8000) : null;
+        return fetch(endpoint.href, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: serialized, signal: controller?.signal })
+          .then(async response => {
+            const result = await response.json().catch(() => null);
+            if (!response.ok || !(result?.success === true || result?.status === 'ok')) throw new Error(`Réponse non confirmée (${response.status})`);
+            return result;
+          }).finally(() => { if (timer) window.clearTimeout(timer); });
+      };
+      const deliverSheet = () => {
+        if (!config.sheetsEndpoint) return Promise.reject(new Error('Google Sheets non configuré'));
+        let endpoint;
+        try { endpoint = new URL(config.sheetsEndpoint, window.location.href); }
+        catch (_) { return Promise.reject(new Error('URL Google Sheets invalide')); }
+        if (endpoint.protocol !== 'https:' && endpoint.origin !== window.location.origin) return Promise.reject(new Error('Destination non sécurisée'));
+        const body = new URLSearchParams();
+        Object.entries(sheetPayload).forEach(([key, value]) => body.set(key, String(value ?? '')));
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? window.setTimeout(() => controller.abort(), 8000) : null;
+        return fetch(endpoint.href, { method: 'POST', mode: 'cors', credentials: 'omit', body, signal: controller?.signal })
+          .then(async response => {
+            const result = await response.json().catch(() => null);
+            if (!response.ok || result?.status !== 'ok') throw new Error(`Réponse Sheets non confirmée (${response.status})`);
+            return result;
+          }).finally(() => { if (timer) window.clearTimeout(timer); });
+      };
+      const deliveries = [];
+      if (config.crmEndpoint && config.crmFormId) deliveries.push(confirmedDelivery(config.crmEndpoint, crmPayload, config.crmMode || 'nocors'));
+      if (config.sheetsEndpoint) deliveries.push(deliverSheet());
       try {
-        const endpoint = new URL(config.endpoint, window.location.href);
-        if (endpoint.protocol !== 'https:' && endpoint.origin !== window.location.origin) throw new Error('Endpoint non sécurisé');
-        const response = await fetch(endpoint.href, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload), credentials: 'same-origin' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const result = await response.json();
-        if (result.success !== true) throw new Error('Réponse métier non confirmée');
-        feedback.textContent = 'Votre demande a bien été transmise au service destinataire. Chaque assureur reste libre de l’étudier et de vous répondre.';
+        if (!deliveries.length) throw new Error('Aucune destination active');
+        await Promise.any(deliveries);
+        feedback.textContent = 'Votre demande a été transmise au service configuré. Chaque assureur reste libre de l’étudier et de vous répondre.';
         feedback.classList.add('is-success');
         form.querySelectorAll('.form-step').forEach(step => { step.hidden = true; });
         form.querySelector('.progress-header').hidden = true;
         form.querySelector('.progress-track').hidden = true;
         form.querySelector('.form-legal').hidden = true;
-        form.reset();
-        if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: 'lead_form_success', lead_category: pageConfig.category });
-      } catch (error) {
-        feedback.textContent = 'L’envoi a échoué. Votre demande n’a pas été confirmée ; réessayez ultérieurement ou contactez le support du site.';
+        pushTrackingEvent('formulaire_lead', { form_id: config.crmFormId || 'comparateurpro-referral', form_name: 'ComparateurPro referral form', lead_type: 'standard', telephone_verifie: data.telephone_verifie === 'oui', categorie: pageConfig.category, submission_duration_ms: Math.round(performance.now() - submissionStartedAt) });
+      } catch (_) {
+        feedback.textContent = 'Nous n’avons pas pu confirmer la transmission. Vérifiez votre connexion puis réessayez ou contactez le site.';
         feedback.classList.add('is-error');
       } finally {
         form.dataset.submitting = 'false';
         if (!form.querySelector('.progress-header').hidden) {
           submit.disabled = false;
-          submit.innerHTML = 'Préparer ma demande <span aria-hidden="true">→</span>';
+          submit.innerHTML = 'Envoyer ma demande <span aria-hidden="true">→</span>';
         }
       }
     });
