@@ -59,7 +59,7 @@
   }));
 
   // Hover is an enhancement on mouse/trackpad; click and keyboard remain available everywhere.
-  const desktopHover = window.matchMedia?.('(hover: hover) and (pointer: fine) and (min-width: 801px)');
+  const desktopHover = window.matchMedia?.('(hover: hover) and (pointer: fine) and (min-width: 1101px)');
   if (nav && desktopHover?.matches) {
     menuButtons.forEach(button => button.addEventListener('pointerenter', () => {
       const panel = document.getElementById(button.getAttribute('aria-controls'));
