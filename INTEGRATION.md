@@ -1,6 +1,6 @@
 # Intégrations du formulaire ComparateurPro
 
-Les formulaires des 36 pages partagent un connecteur CRM et adaptent l'ID et les qualifications à la page. Les coordonnées ne sont plus bloquées par l'absence d'une configuration inline : les valeurs par défaut réutilisent les services documentés dans la LP de référence. Les coordonnées ne sont soumises qu'après accord explicite dans le formulaire.
+Les formulaires des 42 pages partagent un connecteur CRM et adaptent l'ID hérité et les qualifications à la page. Les coordonnées ne sont plus bloquées par l'absence d'une configuration inline : les valeurs par défaut réutilisent les services documentés dans la LP de référence. Les coordonnées ne sont soumises qu'après accord explicite dans le formulaire.
 
 ## Valeurs par défaut
 
@@ -11,7 +11,7 @@ Les formulaires des 36 pages partagent un connecteur CRM et adaptent l'ID et les
 - **GTM** : `GTM-53SH7D7F`, chargé après choix de consentement. Le bandeau de cookies est inclus sur toutes les pages.
 - **Notice** : lien vers la politique de confidentialité ComparateurPro utilisée par la référence.
 
-Ces paramètres reprennent la configuration et les contrats présents dans la LP de référence. Leur réponse CORS, leur réception effective et l'enregistrement des six nouveaux IDs CRM doivent encore être confirmés sur le domaine de production. Un test local ou une requête acceptée par `sendBeacon` ne prouve pas l'insertion du lead.
+Ces paramètres reprennent la configuration et les contrats présents dans la LP de référence. Leur réponse CORS, leur réception effective et le routage des six familles d'ID CRM doivent encore être confirmés sur le domaine de production. Un test local ou une requête acceptée par `sendBeacon` ne prouve pas l'insertion du lead.
 
 ## Surcharges
 
@@ -52,7 +52,7 @@ Un bandeau offre « Tout accepter », « Tout refuser » ou la sélection analyt
 
 ## Vérifications de mise en production
 
-- Enregistrer les IDs `a90175559945824a` à `a90175559945824f` et vérifier le routage des six familles dans le CRM.
+- Vérifier que les IDs `a90175559945824a` à `a90175559945824f` sont enregistrés et routés vers les six familles correspondantes dans le CRM.
 - Envoyer un lead réel de test et contrôler le CRM ainsi que la feuille partagée, y compris les réponses propres aux pages.
 - Tester l'envoi et la validation SMS depuis le domaine final, y compris la couverture des territoires concernés.
 - Vérifier CORS/permissions de Sheets et la réception réelle; confirmer qu'un échec d'une destination n'empêche pas l'autre.

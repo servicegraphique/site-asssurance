@@ -58,6 +58,19 @@
     button.setAttribute('aria-expanded', String(open));
   }));
 
+  // Hover is an enhancement on mouse/trackpad; click and keyboard remain available everywhere.
+  const desktopHover = window.matchMedia?.('(hover: hover) and (pointer: fine) and (min-width: 801px)');
+  if (nav && desktopHover?.matches) {
+    menuButtons.forEach(button => button.addEventListener('pointerenter', () => {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      if (!panel) return;
+      closeMenus();
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+    }));
+    nav.addEventListener('pointerleave', closeMenus);
+  }
+
   document.addEventListener('click', event => {
     if (!event.target.closest('.header-bottom') || event.target.closest('.activity-menu a')) closeMenus();
     if (nav && mobileToggle && event.target.closest('#navigation a') && nav.classList.contains('open')) {
