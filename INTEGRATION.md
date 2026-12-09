@@ -1,6 +1,6 @@
 # Intégrations du formulaire ComparateurPro
 
-Les formulaires des 42 pages partagent un connecteur CRM et adaptent l'ID hérité et les qualifications à la page. Les coordonnées ne sont plus bloquées par l'absence d'une configuration inline : les valeurs par défaut réutilisent les services documentés dans la LP de référence. Les coordonnées ne sont soumises qu'après accord explicite dans le formulaire.
+Les formulaires des 43 pages partagent un connecteur CRM et adaptent l'ID hérité et les qualifications à la page. La page carrefour `protection-sociale-tns.html` qualifie le statut et la protection recherchée, puis hérite du suffixe dirigeant `c` via son fil d’Ariane. Les coordonnées ne sont plus bloquées par l'absence d'une configuration inline : les valeurs par défaut réutilisent les services documentés dans la LP de référence. Les coordonnées ne sont soumises qu'après accord explicite dans le formulaire.
 
 ## Valeurs par défaut
 
