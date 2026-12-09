@@ -258,8 +258,9 @@
   const escapeFieldText = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
   const topicSelect = (id, name, label, options) => `<div class="field"><label for="${id}">${escapeFieldText(label)} <span aria-hidden="true">*</span></label><select id="${id}" name="${name}" required><option value="">Choisissez une réponse</option>${options.map(option => `<option value="${escapeFieldText(option)}">${escapeFieldText(option)}</option>`).join('')}</select></div>`;
   const pageConfig = topicFormData
-    ? { title: topicFormData.title, intro: 'Précisez ce besoin pour préparer votre demande de mise en relation.', category: topicFormData.category }
+    ? { title: topicFormData.title, intro: `Précisez votre besoin en ${topicFormData.category} et les protections à examiner.`, category: topicFormData.category }
     : (configs[pageName] || configs['index.html']);
+  const formIntro = `${pageConfig.intro} Vos coordonnées ne seront demandées qu’à l’étape suivante.`;
   const configuredFields = topicFormData
     ? [
         topicSelect('lead-topic-need', 'besoin', topicFormData.questionOne, topicFormData.optionsOne),
@@ -276,8 +277,8 @@
   formAnchor.id = 'demande';
   formAnchor.setAttribute('aria-labelledby', 'lead-form-label');
   formAnchor.innerHTML = `<div class="container compare-form-layout">
-    <div class="compare-form-copy"><span class="section-eyebrow">MISE EN RELATION EN ASSURANCE</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${pageConfig.intro}</p>
-      <ul class="compare-benefits"><li>Choisissez votre besoin</li><li>Précisez les solutions à étudier</li><li>Chaque assureur reste libre des suites données</li></ul>
+    <div class="compare-form-copy"><span class="section-eyebrow">MISE EN RELATION EN ASSURANCE</span><h2 id="compare-form-title">${pageConfig.title}</h2><p>${formIntro}</p>
+      <ul class="compare-benefits"><li>Sélectionnez votre besoin</li><li>Précisez les protections à examiner</li><li>Vos coordonnées ne sont demandées qu’à l’étape suivante</li></ul>
     </div>
     <form class="compare-form" novalidate>
       <h2 class="form-card-title" id="lead-form-label">${pageConfig.title}</h2>
